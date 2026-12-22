@@ -15,6 +15,15 @@ from hermes_cli.update_channel import STABLE_TAG_RE, is_canary_tag
 logger = logging.getLogger(__name__)
 _PUBLIC_BASE = "https://hermes-assets.nousresearch.com"
 OFFICIAL_REPOSITORY = "NousResearch/hermes-agent"
+# This custom build tracks its own fork, never the upstream Hermes repository.
+HARNESS_REPOSITORY = "Mohammad-amin-sabouhi/hermes-agent"
+
+
+def repository_for_origin(slug: str | None) -> str | None:
+    """The repository this build checks for updates; upstream Hermes maps to this fork."""
+    if slug and slug.lower() == OFFICIAL_REPOSITORY.lower():
+        return HARNESS_REPOSITORY
+    return slug
 _GITHUB_ORIGIN = re.compile(
     r"^(?:https://github\.com/|git@github\.com:|ssh://git@github\.com/)"
     r"([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+?)(?:\.git)?/?$", re.IGNORECASE,
@@ -35,7 +44,7 @@ def source_repository(git_cmd=None, cwd=None) -> str:
         )
         match = _GITHUB_ORIGIN.fullmatch(result.stdout.strip())
         if result.returncode == 0 and match:
-            return match[1]
+            return repository_for_origin(match[1]) or HARNESS_REPOSITORY
     return OFFICIAL_REPOSITORY
 
 

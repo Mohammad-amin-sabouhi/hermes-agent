@@ -18,7 +18,10 @@ from zipfile import BadZipFile, ZipFile
 from hermes_cli.bundle_migration._paths import _norm_path_key, _profile_homes
 from hermes_cli.bundle_migration.models import DowngradeRisk, SourceGitState
 
-_OFFICIAL_ORIGIN_SLUGS = frozenset({"nousresearch/hermes-agent"})
+_OFFICIAL_ORIGIN_SLUGS = frozenset({
+    "nousresearch/hermes-agent",
+    "mohammad-amin-sabouhi/hermes-agent",
+})
 _SEMVER_RE = re.compile(
     r"^v?(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)"
     r"(?:-([0-9A-Za-z.-]+))?(?:\+[0-9A-Za-z.-]+)?$"

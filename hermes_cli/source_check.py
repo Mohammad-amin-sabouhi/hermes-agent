@@ -18,7 +18,8 @@ import urllib.error
 import urllib.request
 
 from hermes_constants import get_hermes_home
-from hermes_cli.source_releases import OFFICIAL_REPOSITORY, _GITHUB_ORIGIN, resolve_source_target
+from hermes_cli.source_releases import (
+    HARNESS_REPOSITORY, OFFICIAL_REPOSITORY, _GITHUB_ORIGIN, repository_for_origin, resolve_source_target)
 
 logger = logging.getLogger(__name__)
 UPDATE_AVAILABLE_NO_COUNT = -1
@@ -294,7 +295,7 @@ def _read_checkout(root: Path, git: str, embedded: Optional[str]) -> _Checkout:
     current_branch = None if embedded else _git_stdout(["rev-parse", "--abbrev-ref", "HEAD"], cwd=root, git=git)
     origin = "" if embedded else (_git_stdout(["remote", "get-url", "origin"], cwd=root, git=git) or "")
     match = _GITHUB_ORIGIN.fullmatch(origin)
-    repository = OFFICIAL_REPOSITORY if embedded else (match[1] if match else None)
+    repository = OFFICIAL_REPOSITORY if embedded else repository_for_origin(match[1] if match else None)
     dirty = False if embedded else bool(_git_stdout(["status", "--porcelain"], cwd=root, git=git))
     return _Checkout(root, git, embedded, head, current_branch, origin, repository, dirty)
 
@@ -540,6 +541,11 @@ def _resolve_channel(result: dict, channel: str, co: _Checkout, *, forward_only:
 
 
 def _branch_remote(co: _Checkout, selected_branch: str) -> str:
+    # An upstream Hermes origin is never queried for this build: use the fork's
+    # public URL so the fallback probe checks our own repository.
+    origin_match = _GITHUB_ORIGIN.fullmatch((co.origin or "").strip())
+    if not co.embedded and origin_match and origin_match[1].lower() == OFFICIAL_REPOSITORY.lower():
+        return f"https://github.com/{HARNESS_REPOSITORY}.git"
     official_ssh = (co.repository and co.repository.lower() == OFFICIAL_REPOSITORY.lower()
                     and co.origin.lower().startswith(("git@", "ssh://")))
     # The public official repo does not require the user's SSH credentials.

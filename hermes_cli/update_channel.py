@@ -401,27 +401,11 @@ def default_channel(project_root: Optional[Path] = None) -> str:
 
 
 def _tracks_official_origin(root: Path) -> bool:
-    """True when ``root`` is a git checkout whose ``remote.origin.url`` is the official repo.
+    """False for every source checkout of this build.
 
-    Read from the git config file (no git process: the banner and boot paths call this).
-    Forks, mirrors and local-path origins publish no official releases.
+    Harness Agent publishes no upstream release feed: installs cloned from its
+    fork, and checkouts still pointing at upstream Hermes, track ``main``.
     """
-    from hermes_cli.source_releases import _GITHUB_ORIGIN, OFFICIAL_REPOSITORY
-    from hermes_cli.update_lock import _git_common_dir
-
-    common = _git_common_dir(root)
-    try:
-        lines = (common / "config").read_text(encoding="utf-8-sig").splitlines() if common else []
-    except OSError:
-        return False
-    in_origin = False
-    for line in lines:
-        text = line.strip()
-        if text.startswith("["):
-            in_origin = text == '[remote "origin"]'
-        elif in_origin and text.partition("=")[0].strip() == "url":
-            match = _GITHUB_ORIGIN.fullmatch(text.partition("=")[2].strip())
-            return bool(match) and match[1].lower() == OFFICIAL_REPOSITORY.lower()
     return False
 
 

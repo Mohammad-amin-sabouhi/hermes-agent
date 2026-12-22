@@ -298,6 +298,37 @@ def _is_fork(origin_url: Optional[str]) -> bool:
     return _norm(origin_url) not in {_norm(official) for official in OFFICIAL_REPO_URLS}
 
 
+_UPSTREAM_HERMES_ORIGINS = {
+    "https://github.com/nousresearch/hermes-agent",
+    "http://github.com/nousresearch/hermes-agent",
+    "git@github.com:nousresearch/hermes-agent",
+    "ssh://git@github.com/nousresearch/hermes-agent",
+}
+
+
+def _is_upstream_hermes_origin(origin_url: Optional[str]) -> bool:
+    """True only when *origin_url* points at the original NousResearch Hermes repository."""
+    if not origin_url:
+        return False
+    normalized = origin_url.strip().rstrip("/").removesuffix(".git").lower()
+    return normalized in _UPSTREAM_HERMES_ORIGINS
+
+
+def _adopt_harness_origin(git_cmd: list[str], cwd: Path) -> bool:
+    """Switch a checkout cloned from upstream Hermes to the Harness Agent fork.
+
+    A pre-existing upstream install otherwise keeps fetching and running upstream
+    Hermes (and its setup). A checkout tracking any other fork keeps its origin.
+    Returns True when origin was switched.
+    """
+    if not _is_upstream_hermes_origin(_get_origin_url(git_cmd, cwd)):
+        return False
+    if not _git_ok(git_cmd, ["remote", "set-url", "origin", OFFICIAL_REPO_URL], cwd):
+        return False
+    print(f"→ Origin switched from upstream Hermes to Harness Agent ({OFFICIAL_REPO_URL})")
+    return True
+
+
 def _has_upstream_remote(git_cmd: list[str], cwd: Path) -> bool:
     """Check if an 'upstream' remote already exists."""
     return _git_ok(git_cmd, ["remote", "get-url", "upstream"], cwd)

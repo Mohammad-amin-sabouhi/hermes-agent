@@ -1128,20 +1128,32 @@ function Stage-Repository {
         # channel still says otherwise, and the next check would offer the release as an update.
         # Only an explicit -Commit pin outranks the choice.
         # An explicit -Channel is a new choice and replaces the recorded one.
-        if (-not $Commit -and -not $Channel) { $chosen = Get-ChosenChannel }
         # A checkout cloned before longpaths was set: a deep path past MAX_PATH fails checkout.
         Invoke-Native { git -C $InstallDir config core.longpaths true } | Out-Null
         # An explicit HERMES_REPO_URL names the source for reruns too, not
         # just the first clone.
+        $origin = "$(Invoke-Native { git -C $InstallDir config --get remote.origin.url 2>$null })".Trim()
+        $adoptedUpstream = $false
         if ($env:HERMES_REPO_URL) {
             Invoke-Native { git -C $InstallDir remote set-url origin $RepoUrl }
             if ($LASTEXITCODE) { Fail "cannot update origin URL" git_fetch_failed }
+            $origin = $RepoUrl
+        } elseif ($origin -match '^(https?://github\.com/|git@github\.com:|ssh://git@github\.com/)NousResearch/hermes-agent(\.git)?/?$') {
+            # A checkout cloned from upstream Hermes is upgraded to this fork:
+            # point origin here so old upstream code and its setup never run.
+            Invoke-Native { git -C $InstallDir remote set-url origin $RepoUrl }
+            if ($LASTEXITCODE) { Fail "cannot update origin URL" git_fetch_failed }
+            $origin = $RepoUrl
+            $adoptedUpstream = $true
+            Log "Switching origin from upstream Hermes to Harness Agent ($RepoUrl)"
         }
+        if (-not $Commit -and -not $Channel) { $chosen = Get-ChosenChannel }
+        # A recorded upstream channel (stable/canary) does not apply to this fork.
+        if ($adoptedUpstream -and -not $Commit -and -not $Channel) { $chosen = '' }
         # No recorded choice: an official checkout tracks stable, as `hermes update` does.
         if (-not $chosen) {
             # The configured URL, as hermes_cli.update_channel reads it (`remote get-url`
             # applies insteadOf rewrites).
-            $origin = "$(Invoke-Native { git -C $InstallDir config --get remote.origin.url 2>$null })".Trim()
             $release = Get-StableTarget $origin
         }
         if ($chosen -ceq 'main') { $chosen = '' }

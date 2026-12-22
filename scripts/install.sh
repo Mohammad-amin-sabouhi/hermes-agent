@@ -795,17 +795,30 @@ stage_repository() {
         # channel still says otherwise, and the next check would offer the release as an update.
         # Only an explicit --commit pin outranks the choice.
         # An explicit --channel is a new choice and replaces the recorded one.
-        [ -n "$INSTALL_COMMIT" ] || [ -n "$CHANNEL" ] || channel="$(chosen_channel)"
         # An explicit HERMES_REPO_URL names the source for reruns too, not
         # just the first clone.
+        origin="$(git -C "$INSTALL_DIR" config --get remote.origin.url 2>/dev/null)" || origin=""
+        adopted_upstream=false
         if [ -n "${HERMES_REPO_URL:-}" ]; then
             git -C "$INSTALL_DIR" remote set-url origin "$REPO_URL" || fail "cannot update origin URL" git_fetch_failed
+            origin="$REPO_URL"
+        elif is_official_repo "$origin"; then
+            # A checkout cloned from upstream Hermes is upgraded to this fork:
+            # point origin here so old upstream code and its setup never run.
+            git -C "$INSTALL_DIR" remote set-url origin "$REPO_URL" || fail "cannot update origin URL" git_fetch_failed
+            origin="$REPO_URL"
+            adopted_upstream=true
+            log "Switching origin from upstream Hermes to Harness Agent ($REPO_URL)"
+        fi
+        [ -n "$INSTALL_COMMIT" ] || [ -n "$CHANNEL" ] || channel="$(chosen_channel)"
+        # A recorded upstream channel (stable/canary) does not apply to this fork.
+        if [ "$adopted_upstream" = true ] && [ -z "$INSTALL_COMMIT" ] && [ -z "$CHANNEL" ]; then
+            channel=""
         fi
         # No recorded choice: an official checkout tracks stable, as `hermes update` does.
         if [ -z "$channel" ]; then
             # The configured URL, as hermes_cli.update_channel reads it (`remote get-url`
             # applies insteadOf rewrites).
-            origin="$(git -C "$INSTALL_DIR" config --get remote.origin.url 2>/dev/null)" || origin=""
             release="$(stable_target "$origin")"
         fi
         [ "$channel" != main ] || channel=""
