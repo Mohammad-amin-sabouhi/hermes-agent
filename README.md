@@ -34,7 +34,7 @@ This build is rebranded and customized as **Harness Agent**:
 - **Telegram + Bale bots** with the same full control panel. Bale uses its Telegram-compatible Bot API (`https://tapi.bale.ai`) over long polling: set `BALE_BOT_TOKEN` (from BotFather in Bale) and run the gateway.
 - **Control the whole agent from the bot** with colored inline ("glass") buttons: open `/panel` (or `/menu`). Manage models, keyless free models, language, settings, tools, speed, status and defaults.
 - **Bot language selector**: Persian (فارسی) and English. Stored in `harness.bot_language`; the CLI stays English-only.
-- **Keyless free models**: provider `harness-free` (Pollinations cloud + local Ollama / LM Studio) plus quick text tools: `/clean`, `/edit`, `/sort`, `/summary`, `/translate`, `/markdown`. Several lightweight endpoints are raced and the fastest answer wins; clean/sort fall back to instant local logic.
+- **Keyless free models**: provider `harness-free` (Kilo AI Gateway free models — no API key, tool calling — plus JarvisClaw, API AI Free, OVHcloud and local Ollama / LM Studio) and quick text tools: `/clean`, `/edit`, `/sort`, `/summary`, `/translate`, `/markdown`. Several lightweight endpoints are raced and the fastest answer wins; clean/sort fall back to instant local logic.
 - **Relay connections cut by default**: Nous Research relay/portal/telemetry hosts and the Vercel AI gateway are blocked (outbound guard + disabled Nous provider, update checks and plugin auto-update). Toggle in the bot under Settings if you ever need it.
 - **Speed-first defaults**: streaming toggle, fast-mode toggle, local deterministic fallbacks and direct keyless endpoints.
 - Windows and Android surfaces from the upstream tree are kept for future use; current focus is Telegram, Bale and server.
@@ -177,7 +177,7 @@ harness doctor       # Diagnose any issues
 
 Harness Agent includes the `harness-free` provider and text tools that need no API key:
 
-- **Cloud**: Pollinations (`https://text.pollinations.ai/openai`)
+- **Cloud**: Kilo AI Gateway (`https://ai-gateway.kilo.ai/api/v1`, model `kilo-auto/free`), JarvisClaw (`https://api.jarvisclaw.ai/v1`), API AI Free (`https://api.apiaifree.com/v1`), OVHcloud (`https://oai.endpoints.kepler.ai.cloud.ovh.net/v1`)
 - **Local**: Ollama (`http://127.0.0.1:11434/v1`) and LM Studio (`http://127.0.0.1:1234/v1`)
 - **Bot tools**: `/clean`, `/edit`, `/sort`, `/summary`, `/translate`, `/markdown`
 

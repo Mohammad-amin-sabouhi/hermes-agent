@@ -585,7 +585,7 @@ async def handle_callback(platform: str, chat_id: str, user_id: Any, data: str) 
             reply.toast = t(new_lang, "language_set")
             return reply
         if action == "pr":
-            return _provider_page(platform, chat_id, lang, arg1 or "harness-free")
+            return _provider_page(platform, chat_id, lang, arg1 or free_models.FREE_DEFAULT_PROVIDER)
         if action == "mm":
             page = _MODEL_PAGES.get(_state_key(platform, chat_id))
             if not page:
@@ -602,7 +602,7 @@ async def handle_callback(platform: str, chat_id: str, user_id: Any, data: str) 
             ok, err = providers.activate_model(provider_key, model)
             return _after_activation(platform, chat_id, lang, provider_key, model, ok, err)
         if action == "pu":
-            provider_key = arg1 or "harness-free"
+            provider_key = arg1 or free_models.FREE_DEFAULT_PROVIDER
             ok, err = providers.activate_model(provider_key, "")
             default_model = ""
             info = providers.KEY_PROVIDERS.get(provider_key)
@@ -610,7 +610,7 @@ async def handle_callback(platform: str, chat_id: str, user_id: Any, data: str) 
                 default_model = str(info["models"][0])
             return _after_activation(platform, chat_id, lang, provider_key, default_model, ok, err)
         if action == "fm":
-            info = free_models.FREE_PROVIDERS.get(arg1 or "pollinations")
+            info = free_models.FREE_PROVIDERS.get(arg1 or free_models.FREE_DEFAULT_PROVIDER)
             if not info:
                 reply = _free_reply(lang)
                 reply.toast = t(lang, "unknown")
@@ -628,7 +628,7 @@ async def handle_callback(platform: str, chat_id: str, user_id: Any, data: str) 
                     reply.toast = t(lang, "wiz_local_unreachable")[:190]
                     return reply
                 model = discovered[0]
-            ok, err = providers.activate_model(arg1 or "pollinations", model)
+            ok, err = providers.activate_model(arg1 or free_models.FREE_DEFAULT_PROVIDER, model)
             reply = _main_reply(lang, platform)
             reply.toast = (t(lang, "free_set", model=model, base=info["base_url"])[:190]
                            if ok else t(lang, "error", error=err or "write failed"))

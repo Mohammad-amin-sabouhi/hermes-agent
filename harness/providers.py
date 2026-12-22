@@ -15,6 +15,7 @@ import re
 from typing import Any
 
 from harness import config_bridge as cfg
+from harness import free_models
 from harness.free_models import FREE_PROVIDERS, FREE_TIER_PROVIDERS
 
 # Providers the core app already knows by slug (``model.provider = <native_id>``).
@@ -351,14 +352,11 @@ def activate_model(provider_id: str, model: str = "") -> tuple[bool, str]:
 
     # Keyless free providers (Zuzo plan): provider harness-free + endpoint base_url.
     if provider_id == "harness-free" or provider_id in FREE_PROVIDERS:
-        info = FREE_PROVIDERS.get(provider_id) or FREE_PROVIDERS["pollinations"]
+        default_info = FREE_PROVIDERS[free_models.FREE_DEFAULT_PROVIDER]
+        info = FREE_PROVIDERS.get(provider_id) or default_info
         entries = [m for m, _label in info["models"]]
-        if provider_id == "harness-free":
-            base_url = info["base_url"]
-            chosen = model or FREE_PROVIDERS["pollinations"]["models"][0][0]
-        else:
-            base_url = info["base_url"]
-            chosen = model or (entries[0] if entries else "openai-fast")
+        base_url = info["base_url"]
+        chosen = model or (entries[0] if entries else default_info["models"][0][0])
         ok = _set_model_route(
             {"model.provider": "harness-free", "model.default": chosen, "model.base_url": base_url},
             ("model.api_key", "model.key_env", "model.api_key_env", "model.api_mode"),

@@ -24,16 +24,55 @@ logger = logging.getLogger(__name__)
 
 # Free provider catalog: short key -> metadata. Every entry is keyless.
 FREE_PROVIDERS: dict[str, dict[str, Any]] = {
+    "kilo": {
+        "label": "Kilo AI Gateway (keyless cloud)",
+        "base_url": "https://ai-gateway.kilo.ai/api/v1",
+        "tone": "green",
+        # Live free models from GET https://ai-gateway.kilo.ai/api/v1/models (isFree).
+        # No API key is needed; anonymous calls are limited per IP (about 200/hour).
+        "models": [
+            ("kilo-auto/free", "Auto Free (rotates free models) — default"),
+            ("openrouter/free", "OpenRouter Free Router"),
+            ("nvidia/nemotron-3.5-super-vl:free", "Nemotron 3.5 Super VL"),
+            ("nvidia/nemotron-3.5-lightning:free", "Nemotron 3.5 Lightning"),
+            ("nvidia/nemotron-3-ultra-550b-a55b:free", "Nemotron 3 Ultra 550B"),
+            ("nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free", "Nemotron 3 Nano Omni 30B"),
+            ("upstage/solar-mini-4-5-free", "Solar Mini 4.5"),
+            ("recursive/flint-v1.1:free", "Flint 1.1"),
+            ("liquid/lfm-3-1.7b:free", "LFM 3 1.7B"),
+            ("prime-intellect/intellect-4:free", "Intellect 4"),
+        ],
+    },
+    "jarvisclaw": {
+        "label": "JarvisClaw (keyless cloud)",
+        "base_url": "https://api.jarvisclaw.ai/v1",
+        "tone": "purple",
+        "models": [("auto/free", "Auto Free")],
+    },
+    "apiaifree": {
+        "label": "API AI Free (keyless cloud)",
+        "base_url": "https://api.apiaifree.com/v1",
+        "tone": "blue",
+        "models": [("free-ai", "Free AI")],
+    },
+    "ovh": {
+        "label": "OVHcloud AI Endpoints (keyless)",
+        "base_url": "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1",
+        "tone": "ice",
+        "models": [
+            ("gpt-oss-120b", "GPT-OSS 120B"),
+            ("Qwen3.6-27B", "Qwen3.6 27B"),
+            ("Qwen3.8-27B", "Qwen3.8 27B"),
+        ],
+    },
     "pollinations": {
         "label": "Pollinations (keyless cloud)",
         "base_url": "https://text.pollinations.ai/openai",
-        "tone": "green",
-        # Anonymous tier: GET https://text.pollinations.ai/models currently returns
-        # only ``openai-fast`` plus its aliases. Other names fail (404 / 402).
+        "tone": "orange",
+        # Pollinations Classic has been unstable for anonymous calls (broken alias);
+        # kept only as an extra fallback behind Kilo/JarvisClaw/API AI Free.
         "models": [
-            ("openai-fast", "OpenAI Fast (default)"),
-            ("openai", "OpenAI (alias)"),
-            ("ovh-reasoning", "OVH Reasoning (alias)"),
+            ("openai-fast", "OpenAI Fast"),
         ],
     },
     "ollama": {
@@ -239,8 +278,10 @@ FREE_TIER_PROVIDERS: dict[str, dict[str, Any]] = {
     },
 }
 
-FREE_DEFAULT_BASE_URL = FREE_PROVIDERS["pollinations"]["base_url"]
-FREE_DEFAULT_MODEL = "openai-fast"
+FREE_DEFAULT_PROVIDER = "kilo"
+FREE_DEFAULT_BASE_URL = FREE_PROVIDERS[FREE_DEFAULT_PROVIDER]["base_url"]
+FREE_DEFAULT_MODEL = FREE_PROVIDERS[FREE_DEFAULT_PROVIDER]["models"][0][0]
+_CLOUD_FALLBACK_ORDER = ("kilo", "jarvisclaw", "apiaifree", "pollinations")
 _TEXT_TIMEOUT = 9.0
 _CLEAN_TIMEOUT = 4.0
 
@@ -280,7 +321,8 @@ def model_ids() -> list[str]:
 
 
 def resolve_provider(provider_key: str) -> dict[str, Any]:
-    return FREE_PROVIDERS.get(provider_key) or FREE_TIER_PROVIDERS.get(provider_key) or FREE_PROVIDERS["pollinations"]
+    return (FREE_PROVIDERS.get(provider_key) or FREE_TIER_PROVIDERS.get(provider_key)
+            or FREE_PROVIDERS[FREE_DEFAULT_PROVIDER])
 
 
 # ── Local deterministic helpers ──────────────────────────────────────────────
@@ -329,18 +371,20 @@ def sort_local(text: str, *, reverse: bool = False, unique: bool = True) -> str:
 def _endpoints(model: str | None = None) -> list[tuple[str, str, str]]:
     """[(engine, base_url, model), ...] to race."""
     targets: list[tuple[str, str, str]] = []
-    if not model:
-        info = FREE_PROVIDERS["pollinations"]
-        targets.append((f"pollinations/{info['models'][0][0]}", info["base_url"], info["models"][0][0]))
-        return targets
-    # Exact keyless model matches (local servers race each other for "local-model").
-    for key, info in FREE_PROVIDERS.items():
-        if any(m == model for m, _ in info["models"]):
-            targets.append((f"{key}/{model}", info["base_url"], model))
-    # Pollinations hosts every free text model name it lists.
-    pollinations = FREE_PROVIDERS["pollinations"]
-    if any(m == model for m, _ in pollinations["models"]) or not targets:
-        targets.insert(0, (f"pollinations/{model}", pollinations["base_url"], model))
+    used: set[str] = set()
+    if model:
+        # Exact keyless model matches (local servers race each other for "local-model").
+        for key, info in FREE_PROVIDERS.items():
+            if any(m == model for m, _ in info["models"]):
+                targets.append((f"{key}/{model}", info["base_url"], model))
+                used.add(key)
+    # Race the main keyless cloud endpoints so a dead one never blocks the result.
+    for key in _CLOUD_FALLBACK_ORDER:
+        if key in used:
+            continue
+        info = FREE_PROVIDERS[key]
+        first = info["models"][0][0]
+        targets.append((f"{key}/{first}", info["base_url"], first))
     return targets
 
 
