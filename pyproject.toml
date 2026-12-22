@@ -3,7 +3,7 @@
 
 
 [project]
-name = "harness-agent"
+name = "hermes-agent"
 version = "1.0.6"
 description = "Harness Agent — customized AI agent with Telegram/Bale bot control, Persian bot UI, keyless free models and relay blocking"
 readme = "README.md"
