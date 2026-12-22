@@ -287,7 +287,7 @@ class BaleAdapter(BasePlatformAdapter):
         if not text:
             return
         from harness.panel import handle_text, is_panel_command
-        if is_panel_command(text):
+        if is_panel_command(text, "bale", chat_id):
             reply = await handle_text("bale", chat_id, user_id, text)
             if reply is not None:
                 await self._send_reply(chat.get("id"), reply)

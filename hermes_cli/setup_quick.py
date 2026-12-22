@@ -41,6 +41,14 @@ def _run_nous_flow(config: dict, *, context: str, cancel_exc: tuple, cancel_line
     message is already printed)."""
     from hermes_cli.setup import _info
     try:
+        from harness.relay import relay_blocked
+        if relay_blocked():
+            _info(None, "  Nous Portal is disabled in Harness Agent (relay server blocked).",
+                  "  Use the Zuzo free plan or your own provider: hermes model")
+            return False
+    except Exception:
+        pass
+    try:
         from hermes_cli.model_setup_flows import _model_flow_nous
         _model_flow_nous(config)
         return True
@@ -133,6 +141,8 @@ def _use_zuzo_plan(config: dict) -> None:
     model["provider"] = "harness-free"
     model["default"] = FREE_DEFAULT_MODEL
     model["base_url"] = FREE_DEFAULT_BASE_URL
+    for stale_key in ("api_key", "api_key_env", "key_env", "api_mode"):
+        model.pop(stale_key, None)
     config.setdefault("harness", {})["allow_relay"] = False
     print_success(f"Zuzo free plan active: {FREE_DEFAULT_MODEL}. No account or API key needed.")
 
@@ -149,7 +159,7 @@ def _own_provider(config: dict) -> None:
 _POWER_ROWS: tuple[tuple[str, str], ...] = (
     ("imported", "Keep my imported model ({label})"),
     ("zuzo", "Zuzo — free plan (free models, no account, no activation)"),
-    ("own", "Use my own API key or a subscription (ChatGPT, OpenCode Go, …)"),
+    ("own", "Use my own API key, subscription, or custom provider (more providers can be added later from the bot)"),
 )
 _POWER_FLOWS = {
     "imported": lambda config: None,
@@ -167,8 +177,8 @@ def first_run_power_rows(config: dict, imported_from: str = "") -> list[tuple[st
 
 
 _PRIMER_ROWS = (
-    ("hermes model", "switch model or provider (your own key, a subscription, local models)"),
-    ("hermes setup gateway", "chat from Telegram, Discord, Slack, WhatsApp…"),
+    ("hermes model", "switch model or provider (Zuzo free, your key, custom endpoint)"),
+    ("hermes setup gateway", "chat from Telegram, Bale, Discord, Slack, WhatsApp…"),
     ("hermes tools", "turn tools on or off"),
     ("hermes desktop", "open the desktop app"),
     ("hermes setup", "the full wizard, any time"),

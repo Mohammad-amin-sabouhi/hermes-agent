@@ -5929,7 +5929,7 @@ class TelegramAdapter(TelegramContactMixin, TelegramHeldInboundMixin, TelegramRe
         if await self.consume_vault_code_reply(msg):  # a one-time code: deleted, handed over, never a turn
             return
         from harness.panel import handle_text as _harness_panel_text, is_panel_command
-        if is_panel_command(msg.text or ""):
+        if is_panel_command(msg.text or "", "telegram", str(msg.chat_id)):
             reply = await _harness_panel_text("telegram", str(msg.chat_id), getattr(msg.from_user, "id", None), msg.text or "")
             if reply is not None:
                 await self._send_harness_reply(str(msg.chat_id), reply)
@@ -5951,7 +5951,7 @@ class TelegramAdapter(TelegramContactMixin, TelegramHeldInboundMixin, TelegramRe
             return
         await self._ensure_forum_commands(msg)
         from harness.panel import handle_text as _harness_panel_text, is_panel_command
-        if is_panel_command(msg.text or ""):
+        if is_panel_command(msg.text or "", "telegram", str(msg.chat_id)):
             reply = await _harness_panel_text("telegram", str(msg.chat_id), getattr(msg.from_user, "id", None), msg.text or "")
             if reply is not None:
                 await self._send_harness_reply(str(msg.chat_id), reply)

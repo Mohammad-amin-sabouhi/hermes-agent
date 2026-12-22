@@ -117,8 +117,11 @@ def _key_for_endpoint(api_key: str, current_key: str, current_url: str, effectiv
 
 
 def _model_flow_custom(config):
-    """Custom endpoint: collect URL, API key, and model name; also saved to ``custom_providers`` so
-    it appears in the provider menu on subsequent runs."""
+    """Custom endpoint wizard: name -> base URL -> optional key -> models -> API mode ->
+    optional headers -> context length. Also saved to ``custom_providers`` so it appears in
+    the provider menu on subsequent runs."""
+    import json
+
     from hermes_cli.main_provider_setup import _auto_provider_name, _prompt_custom_api_mode_selection, _save_custom_provider
     from hermes_cli.auth import _save_model_choice, deactivate_provider
     from hermes_cli.config import get_env_value
@@ -132,9 +135,10 @@ def _model_flow_custom(config):
     print()
 
     try:
+        raw_name = line_input("Provider name [blank = derive from URL]: ").strip()
         base_url = line_input(f"API base URL [{current_url or 'e.g. https://api.example.com/v1'}]: ").strip()
         key_hint = "saved" if current_key else "optional"
-        api_key = masked_secret_prompt(f"API key [{key_hint}]: ").strip()
+        api_key = masked_secret_prompt(f"API key [{key_hint}, blank = none]: ").strip()
     except (KeyboardInterrupt, EOFError):
         print("\nCancelled.")
         return
@@ -163,6 +167,32 @@ def _model_flow_custom(config):
         print()
 
     probe, effective_url = _probe_custom_endpoint(effective_key, effective_url)
+    detected_models = list(probe.get("models") or [])
+
+    # Models (optional): explicit comma-separated list, or probe results.
+    models_list: list[str] = []
+    try:
+        if detected_models:
+            preview = ", ".join(detected_models[:8]) + (" …" if len(detected_models) > 8 else "")
+            print(f"  Detected models: {preview}")
+        models_input = line_input("Models (comma separated, leave blank to use detected/default): ").strip()
+        models_list = [m.strip() for m in models_input.replace("\n", ",").split(",") if m.strip()]
+        if not models_list:
+            if len(detected_models) == 1:
+                models_list = [detected_models[0]]
+                print(f"  Using detected model: {detected_models[0]}")
+            elif len(detected_models) > 1:
+                picked = _pick_detected_model(detected_models)
+                if picked:
+                    models_list = [picked]
+            else:
+                manual = line_input("Model name (optional, Enter to skip): ").strip()
+                if manual:
+                    models_list = [manual]
+    except (KeyboardInterrupt, EOFError):
+        print("\nCancelled.")
+        return
+    model_name = models_list[0] if models_list else ""
 
     # Ask for the API mode explicitly so codex-compatible custom providers don't
     # silently fall back to chat_completions.
@@ -171,19 +201,27 @@ def _model_flow_custom(config):
     api_mode = _prompt_custom_api_mode_selection(effective_url, current_api_mode=current_api_mode)
     print(f"  API mode: {api_mode}" if api_mode else "  API mode: auto-detect")
 
-    # Select model — use probe results when available, fall back to manual input
     try:
-        model_name = _pick_detected_model(probe.get("models") or [])
+        headers_raw = line_input("Extra HTTP headers as JSON (optional, blank = none): ").strip()
         context_length_str = line_input("Context length in tokens [leave blank for auto-detect]: ").strip()
-        # Display name — shown in the provider menu on future runs
-        default_name = _auto_provider_name(effective_url)
-        display_name = line_input(f"Display name [{default_name}]: ").strip() or default_name
     except (KeyboardInterrupt, EOFError):
         print("\nCancelled.")
         return
+    extra_headers: dict[str, str] = {}
+    if headers_raw:
+        try:
+            parsed = json.loads(headers_raw)
+            if isinstance(parsed, dict):
+                extra_headers = {str(k): str(v) for k, v in parsed.items() if str(k).strip()}
+            else:
+                print("  Extra headers must be a JSON object; ignoring.")
+        except Exception:
+            print("  Invalid header JSON; ignoring.")
     context_length = _parse_context_length(context_length_str)
     if context_length is None and model_name:
         _report_context_length_detection(model_name, effective_url, effective_key)
+    default_name = _auto_provider_name(effective_url)
+    display_name = raw_name or default_name
 
     # The key goes to .env and config.yaml only references it, under a name unique to the endpoint
     # (#69449, #77471). Configs written by older releases keep the ${VAR} they already reference.
@@ -245,7 +283,8 @@ def _model_flow_custom(config):
 
     # Auto-save to custom_providers so it appears in the menu next time
     _save_custom_provider(effective_url, effective_key, model_name or "", context_length=context_length,
-                          name=display_name, api_mode=api_mode, key_env=custom_key_env)
+                          name=display_name, api_mode=api_mode, key_env=custom_key_env,
+                          models=models_list, extra_headers=extra_headers or None)
     if shared_key_envs:  # e.g. a providers.<name> row for this endpoint, still on a variable it shares
         from hermes_cli.config import load_config, save_config
         from hermes_cli.config_secret_refs import repoint_endpoint_key_env

@@ -503,7 +503,7 @@ def _custom_provider_base_url_config_value(provider_info, resolved_base_url=""):
 
 
 def _save_custom_provider(base_url, api_key="", model="", context_length=None, name=None, api_mode=None,
-                          key_env=""):
+                          key_env="", models=None, extra_headers=None, discover_models=None):
     """Save a custom endpoint to ``custom_providers`` in config.yaml, deduplicated by base_url (an
     existing entry gets model / context_length / api_mode updated). *key_env* set means the caller
     already wrote the key to ``.env``; the entry references it instead of inlining the secret. A
@@ -518,15 +518,34 @@ def _save_custom_provider(base_url, api_key="", model="", context_length=None, n
     providers = cfg.get("custom_providers") or []
     if not isinstance(providers, list):
         providers = []
+    model_list = [str(m).strip() for m in (models or []) if str(m).strip()]
+    if model and model not in model_list:
+        model_list.insert(0, model)
+    default_model = model or (model_list[0] if model_list else "")
+    header_map = ({str(k): str(v) for k, v in (extra_headers or {}).items() if str(k).strip()}
+                  if extra_headers is not None else None)
     for entry in providers:
         if not (isinstance(entry, dict) and entry.get("base_url", "").rstrip("/") == base_url.rstrip("/")):
             continue
         changed = False
-        if model and entry.get("model") != model:
-            entry["model"] = model
+        if default_model and entry.get("model") != default_model:
+            entry["model"] = default_model
             changed = True
-        if model and context_length:
-            _ensure_dict_section(entry, "models")[model] = {"context_length": context_length}
+        if model_list and (context_length or len(model_list) > 1 or isinstance(entry.get("models"), dict)):
+            models_cfg = entry.get("models") if isinstance(entry.get("models"), dict) else {}
+            for model_id in model_list:
+                current_meta = models_cfg.get(model_id) if isinstance(models_cfg.get(model_id), dict) else {}
+                wanted_meta = dict(current_meta)
+                if context_length and model_id == default_model:
+                    wanted_meta["context_length"] = context_length
+                if model_id not in models_cfg or models_cfg.get(model_id) != wanted_meta:
+                    models_cfg[model_id] = wanted_meta
+                    changed = True
+            if entry.get("models") != models_cfg:
+                entry["models"] = models_cfg
+                changed = True
+        elif default_model and context_length:
+            _ensure_dict_section(entry, "models")[default_model] = {"context_length": context_length}
             changed = True
         if api_mode:
             if entry.get("api_mode") != api_mode:
@@ -538,6 +557,16 @@ def _save_custom_provider(base_url, api_key="", model="", context_length=None, n
         if key_env and (entry.get("key_env") != key_env or entry.get("api_key")):
             entry["key_env"] = key_env
             entry.pop("api_key", None)
+            changed = True
+        if header_map is not None:
+            if header_map:
+                if entry.get("extra_headers") != header_map:
+                    entry["extra_headers"] = header_map
+                    changed = True
+            elif entry.pop("extra_headers", None) is not None:
+                changed = True
+        if discover_models is not None and entry.get("discover_models") != bool(discover_models):
+            entry["discover_models"] = bool(discover_models)
             changed = True
         if changed:
             cfg["custom_providers"] = providers
@@ -553,12 +582,22 @@ def _save_custom_provider(base_url, api_key="", model="", context_length=None, n
         entry["key_env"] = key_env
     elif api_key:
         entry["api_key"] = api_key
-    if model:
-        entry["model"] = model
+    if default_model:
+        entry["model"] = default_model
     if api_mode:
         entry["api_mode"] = api_mode
-    if model and context_length:
-        entry["models"] = {model: {"context_length": context_length}}
+    if model_list:
+        entry["models"] = {
+            model_id: ({"context_length": context_length}
+                       if context_length and model_id == default_model else {})
+            for model_id in model_list
+        }
+    elif default_model and context_length:
+        entry["models"] = {default_model: {"context_length": context_length}}
+    if header_map:
+        entry["extra_headers"] = header_map
+    if discover_models is not None:
+        entry["discover_models"] = bool(discover_models)
 
     providers.append(entry)
     cfg["custom_providers"] = providers
@@ -948,6 +987,11 @@ def _build_provider_picker_rows(config: dict, active: str, provider_labels: dict
     else:
         _visible_slugs = [p.slug for p in listed]
 
+    # Harness build: the Nous relay is disabled here; Zuzo free plan is always first.
+    _visible_slugs = [s for s in _visible_slugs if s not in ("nous", "harness-free")]
+    if active == "nous":
+        active = ""
+
     # The active provider's group when grouped, otherwise the active slug itself.
     active_group = provider_group_for_slug(active) if active else ""
 
@@ -963,6 +1007,9 @@ def _build_provider_picker_rows(config: dict, active: str, provider_labels: dict
             default_idx = len(ordered)
         ordered.append((key, label, members))
 
+    # Zuzo free plan: keyless free models, no account, no login, no activation.
+    _add("harness-free", "Zuzo — free plan (free models, no API key, no login)", [], active == "harness-free")
+
     for row in group_providers(_visible_slugs):
         if row["kind"] == "group":
             gid = row["group_id"]
@@ -971,15 +1018,9 @@ def _build_provider_picker_rows(config: dict, active: str, provider_labels: dict
             _add(f"group:{gid}", label, row["members"], bool(active_group) and gid == active_group)
         else:
             slug = row["slug"]
+            if slug in ("nous", "harness-free"):
+                continue
             label = canonical_descs.get(slug, provider_labels.get(slug, slug))
-            if slug == "nous":
-                # Same free-tier rule as the gateway/TUI pickers: relabel for a guest, hide
-                # when nous.guest is off, untouched for a real account.
-                from hermes_cli.model_switch_providers import _free_tier_nous_row
-                tier_row = _free_tier_nous_row({"name": label, "models": []})
-                if tier_row is None:
-                    continue
-                label = tier_row["name"]
             _add(slug, label, [], bool(active) and slug == active)
 
     for key, provider_info in custom_provider_map.items():

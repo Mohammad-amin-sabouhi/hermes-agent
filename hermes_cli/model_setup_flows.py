@@ -277,8 +277,54 @@ def _nous_persist_selection(selected: str, creds: dict) -> dict:
     return config
 
 
+def _model_flow_zuzo(config, current_model=""):
+    """Zuzo free plan: pick a keyless free model. No account, no login, no activation."""
+    from harness import free_models
+    from hermes_cli.main_provider_setup import _prompt_provider_choice
+    from hermes_cli.model_setup_flows_common import _persist_model
+
+    rows = free_models.flat_models()
+    if not rows:
+        print("No free models available.")
+        return
+    labels = [
+        f"{label}  ({model_id})" if model_id not in (label, "__auto__") else label
+        for _key, model_id, label in rows
+    ]
+    default_idx = next((i for i, (_k, model_id, _l) in enumerate(rows) if model_id == current_model), 0)
+    idx = _prompt_provider_choice(labels, default=default_idx, title="Select Zuzo free model:")
+    if idx is None:
+        print("No change.")
+        return
+    key, model_id, _label = rows[idx]
+    base_url = str(free_models.FREE_PROVIDERS[key]["base_url"])
+    if model_id == "__auto__":
+        import asyncio
+
+        from harness import providers as harness_providers
+        discovered = asyncio.run(harness_providers.discover_models(base_url))
+        if not discovered:
+            print(f"No local model answered at {base_url}. Start the local server first, or use your own provider.")
+            return
+        model_id = discovered[0]
+        print(f"Detected local model: {model_id}")
+
+    def _keep_relay_off(cfg, _model):
+        cfg.setdefault("harness", {})["allow_relay"] = False
+
+    _persist_model(model_id, "harness-free", base_url=base_url, drop_api_mode=True, finish=_keep_relay_off)
+    print(f"Zuzo free plan active: {model_id} ({base_url}). No API key or login needed.")
+
+
 def _model_flow_nous(config, current_model="", args=None):
     """Nous Portal provider: ensure logged in, then pick model."""
+    from harness.relay import relay_blocked
+    if relay_blocked():
+        _say("Nous Portal is disabled in Harness Agent (relay server blocked).",
+             "Use the Zuzo free plan (no account, no API key) or add your own provider instead.",
+             "Run: hermes model  ->  Zuzo — free plan")
+        _note_setup_failure("relay_blocked")
+        return
     from hermes_cli.auth import get_provider_auth_state, _prompt_model_selection, _login_nous, PROVIDER_REGISTRY
     from hermes_cli.config import load_config
     from hermes_cli.nous_subscription import prompt_enable_tool_gateway

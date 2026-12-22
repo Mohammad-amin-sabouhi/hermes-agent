@@ -94,6 +94,95 @@ def unset_values(keys: Iterable[str]) -> bool:
     return _direct_write({}, keys)
 
 
+def set_top_level(key: str, value: Any) -> bool:
+    """Replace one top-level config value (for example ``custom_providers``)."""
+    try:
+        from hermes_cli.config_store import ConfigStore
+        ConfigStore.active().patch_keys(set_keys={key: value})
+        return True
+    except Exception:
+        logger.debug("ConfigStore top-level write failed; using direct YAML write", exc_info=True)
+    return _direct_write({key: value}, ())
+
+
+def _env_path() -> Path:
+    try:
+        from hermes_cli.config import get_env_path
+        return Path(get_env_path())
+    except Exception:
+        pass
+    home = os.environ.get("HERMES_HOME") or os.environ.get("HARNESS_HOME")
+    base = Path(home).expanduser() if home else Path.home() / ".hermes"
+    return base / ".env"
+
+
+def get_env_value(key: str) -> str:
+    """Read one secret from the profile ``.env`` (never raises)."""
+    try:
+        from hermes_cli.config import get_env_value as _get_env
+        value = _get_env(key)
+        if value:
+            return str(value)
+    except Exception:
+        pass
+    if os.environ.get(key):
+        return str(os.environ[key])
+    path = _env_path()
+    try:
+        for line in path.read_text(encoding="utf-8").splitlines():
+            raw = line.strip()
+            if not raw or raw.startswith("#") or "=" not in raw:
+                continue
+            name, _, value = raw.partition("=")
+            name = name.strip()
+            if name.startswith("export "):
+                name = name[len("export "):].strip()
+            if name == key:
+                return value.strip().strip('"').strip("'")
+    except OSError:
+        return ""
+    return ""
+
+
+def set_env_value(key: str, value: str) -> bool:
+    """Persist one secret into the profile ``.env``; True on success."""
+    key = str(key or "").strip()
+    if not key:
+        return False
+    value = str(value or "").strip()
+    try:
+        from hermes_cli.config import save_env_value
+        save_env_value(key, value)
+        return True
+    except Exception:
+        logger.debug("Config env store unavailable; using direct .env write", exc_info=True)
+    path = _env_path()
+    try:
+        lines = path.read_text(encoding="utf-8").splitlines() if path.is_file() else []
+        updated = False
+        out: list[str] = []
+        for line in lines:
+            stripped = line.strip()
+            name = stripped[7:].strip() if stripped.startswith("export ") else stripped
+            if name.startswith(key + "="):
+                out.append(f"{key}={value}" if value else "")
+                updated = True
+            else:
+                out.append(line)
+        if not updated and value:
+            out.append(f"{key}={value}")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("\n".join(line for line in out if line is not None).rstrip("\n") + "\n", encoding="utf-8")
+        try:
+            os.chmod(path, 0o600)
+        except OSError:
+            pass
+        return True
+    except Exception:
+        logger.warning("Could not write env file at %s", path, exc_info=True)
+        return False
+
+
 def _direct_write(values: Mapping[str, Any], unset: Iterable[str]) -> bool:
     path = _config_path()
     try:
