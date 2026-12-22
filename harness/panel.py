@@ -53,7 +53,7 @@ PROVIDER_MODELS: dict[str, list[str]] = {
 }
 
 PANEL_PROVIDERS: list[tuple[str, str, str]] = [
-    ("harness-free", "Harness Free (no key)", "green"),
+    ("harness-free", "Zuzo Free Plan (no key)", "green"),
     ("openrouter", "OpenRouter", "purple"),
     ("openai", "OpenAI", "blue"),
     ("anthropic", "Anthropic", "orange"),

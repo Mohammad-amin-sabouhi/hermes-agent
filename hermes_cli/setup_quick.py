@@ -123,26 +123,18 @@ def _quick_setup_nous_portal(config: dict) -> None:
     _reload_config_into(config)
 
 
-def _claim_free_tier(config: dict) -> None:
-    """"Free, start now": claim the once-per-user welcome trial (``nous/welcome``). A claim that fails
-    or is no longer available says why and offers the two sign-up routes instead."""
-    from hermes_cli import anon_auth
-    from hermes_cli.auth_constants import AuthError
-    from hermes_cli.setup import print_success, print_warning, prompt_choice
-    from hermes_cli.welcome_trial import claim_desktop_free_tier
-
-    try:
-        claimed = claim_desktop_free_tier(surface="cli_setup")
-        reason = "" if claimed else "The free tier is not available on this machine."
-    except AuthError as exc:
-        claimed, reason = None, str(exc)
-    if claimed:
-        print_success(f"Free tier ready: {anon_auth.GUEST_MODEL}. No account or API key needed.")
-        return
-    print_warning(reason)
-    rest = [key for key, _label in _POWER_ROWS[2:]]
-    pick = prompt_choice("Set up a model another way:", [label for _key, label in _POWER_ROWS[2:]], 0)
-    _POWER_FLOWS[rest[pick]](config)
+def _use_zuzo_plan(config: dict) -> None:
+    """Zuzo free plan: keyless Harness Free models. No account, no activation, no prompt."""
+    from harness.free_models import FREE_DEFAULT_BASE_URL, FREE_DEFAULT_MODEL
+    from hermes_cli.setup import print_success
+    model = config.get("model")
+    if not isinstance(model, dict):
+        model = config["model"] = {}
+    model["provider"] = "harness-free"
+    model["default"] = FREE_DEFAULT_MODEL
+    model["base_url"] = FREE_DEFAULT_BASE_URL
+    config.setdefault("harness", {})["allow_relay"] = False
+    print_success(f"Zuzo free plan active: {FREE_DEFAULT_MODEL}. No account or API key needed.")
 
 
 def _own_provider(config: dict) -> None:
@@ -156,26 +148,22 @@ def _own_provider(config: dict) -> None:
 # offered only when they can work (``first_run_power_rows``).
 _POWER_ROWS: tuple[tuple[str, str], ...] = (
     ("imported", "Keep my imported model ({label})"),
-    ("free", "Free, start now — no account, no API key"),
-    ("portal", "Sign in to Nous Portal — 300+ models + web, image, browser tools"),
+    ("zuzo", "Zuzo — free plan (free models, no account, no activation)"),
     ("own", "Use my own API key or a subscription (ChatGPT, OpenCode Go, …)"),
 )
 _POWER_FLOWS = {
     "imported": lambda config: None,
-    "free": _claim_free_tier,
-    "portal": lambda config: _quick_setup_nous_portal(config),
+    "zuzo": _use_zuzo_plan,
     "own": _own_provider,
 }
 
 
 def first_run_power_rows(config: dict, imported_from: str = "") -> list[tuple[str, str]]:
     """The power choices a first run can offer here: a model an agent import brought (with working
-    credentials), the free tier when this person can claim it, then the two sign-up routes."""
-    from hermes_cli.welcome_trial import claim_blocker
-
+    credentials), the always-ready Zuzo free plan, and the bring-your-own-key route."""
     imported = _imported_model_label(config) if imported_from else ""
-    offered = {"imported": bool(imported), "free": claim_blocker(surface="cli_setup") is None}
-    return [(key, label.format(label=imported)) for key, label in _POWER_ROWS if offered.get(key, True)]
+    return [(key, label.format(label=imported)) for key, label in _POWER_ROWS
+            if key != "imported" or imported]
 
 
 _PRIMER_ROWS = (
@@ -201,7 +189,10 @@ def _print_first_run_primer(config: dict) -> None:
         provider = resolve_provider()
         # On the free tier the welcome host serves only ``nous/welcome`` (``pin_model_for_route``).
         name = anon_auth.trial_model() if provider == "nous" and anon_auth.trial_model() else configured
-        free = " (free)" if name == anon_auth.GUEST_MODEL else ""
+        if provider == "harness-free":
+            free = " (Zuzo free plan)"
+        else:
+            free = " (free)" if name == anon_auth.GUEST_MODEL else ""
         print_success(f"Hermes is ready. Model: {name}{free}" if name else "Hermes is ready.")
     except AuthError:
         print_warning("No model is set up yet, so Hermes cannot chat. Pick one with: hermes model")

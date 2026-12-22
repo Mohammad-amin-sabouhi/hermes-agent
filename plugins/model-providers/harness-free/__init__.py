@@ -1,4 +1,4 @@
-"""Harness Free provider profile — no API key required.
+"""Zuzo Free Plan provider profile — no API key required.
 
 Default endpoint is Pollinations' OpenAI-compatible text API. Local Ollama and
 LM Studio work too by setting ``model.base_url`` (the bot's free-models panel
@@ -24,7 +24,7 @@ class HarnessFreeProfile(ProviderProfile):
 register_provider(HarnessFreeProfile(
     name="harness-free",
     aliases=("free", "keyless", "noapi", "no-api"),
-    display_name="Harness Free (no API key)",
+    display_name="Zuzo Free Plan (no API key)",
     description="Keyless lightweight models: Pollinations cloud + local Ollama/LM Studio",
     signup_url="https://pollinations.ai/",
     env_vars=("HARNESS_FREE_API_KEY", "HARNESS_FREE_BASE_URL"),
