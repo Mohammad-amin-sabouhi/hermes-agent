@@ -73,7 +73,7 @@ def build_relay_command_manifest() -> list[dict[str, Any]]:
         _cmd("reload", "Reload MCP servers (mcp) or the skills list (skills)",
              _opt("target", "What to reload", choices=["mcp", "skills"])),
         _cmd("voice", "Toggle voice reply mode"),
-        _cmd("update", "Update Hermes Agent to the latest version"),
+        _cmd("update", "Update Harness Agent to the latest version"),
         _cmd("restart", "Gracefully restart the Hermes gateway"),
         _cmd("approve", "Approve a pending dangerous command",
              _opt("scope", "Approval scope", choices=["once", "session", "always", "all"])),

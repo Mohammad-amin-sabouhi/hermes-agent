@@ -1,0 +1,5 @@
+name: harness-free-provider
+kind: model-provider
+version: 1.0.0
+description: Harness Free — keyless lightweight models (Pollinations, local Ollama/LM Studio)
+author: Harness

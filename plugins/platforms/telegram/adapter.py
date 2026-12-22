@@ -4318,6 +4318,40 @@ class TelegramAdapter(TelegramContactMixin, TelegramHeldInboundMixin, TelegramRe
         await answer_callback(query, denial_text)
         return False
 
+    async def _handle_harness_panel_callback(self, query: Any, data: str) -> None:
+        """Harness control-panel button tap (``hx:`` callback data)."""
+        from harness.panel import handle_callback
+        message = getattr(query, "message", None)
+        chat_id = str(message.chat_id) if message is not None else str(getattr(query.from_user, "id", ""))
+        reply = await handle_callback("telegram", chat_id, getattr(query.from_user, "id", None), data)
+        if reply.toast:
+            await answer_callback(query, reply.toast[:200], show_alert=reply.alert)
+        else:
+            await answer_callback(query)
+        from harness.keyboards import to_telegram_markup
+        markup = to_telegram_markup(reply.keyboard)
+        if message is not None:
+            try:
+                await query.edit_message_text(text=reply.text, parse_mode=reply.parse_mode, reply_markup=markup)
+                return
+            except Exception:
+                logger.debug("[%s] Harness panel edit failed", self.name, exc_info=True)
+        await self._send_harness_reply(chat_id, reply)
+
+    async def _send_harness_reply(self, chat_id: str, reply: Any) -> None:
+        """Send a Harness panel reply with its inline keyboard."""
+        from harness.keyboards import to_telegram_markup
+        markup = to_telegram_markup(reply.keyboard)
+        try:
+            if getattr(self, "_bot", None) is not None:
+                target: Any = int(chat_id) if str(chat_id).lstrip("-").isdigit() else chat_id
+                await self._bot.send_message(
+                    chat_id=target, text=reply.text, parse_mode=reply.parse_mode, reply_markup=markup)
+                return
+        except Exception:
+            logger.debug("[%s] Harness panel send via bot failed", self.name, exc_info=True)
+        await self.send(chat_id, reply.text)
+
     async def _handle_callback_query(self, update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         """Dispatch inline keyboard button clicks on the callback_data prefix."""
         query = update.callback_query
@@ -4328,6 +4362,10 @@ class TelegramAdapter(TelegramContactMixin, TelegramHeldInboundMixin, TelegramRe
         query = self._dm_prompt_index.track(query, self._bot)
         data = query.data or ""
         cb = self._callback_ctx(query)
+        if data.startswith("hx:"):
+            if await self._callback_authorized(query, cb, _unauthorized()):
+                await self._handle_harness_panel_callback(query, data)
+            return
         # Model picker / generic choice picker (/reasoning, /fast) need a chat id.
         for prefixes, handler, states in (
             (("mp:", "mpg:", "mpv:", "mm:", "mc:", "mb", "mx", "mg:"), self._handle_model_picker_callback, "_model_picker_state"),
@@ -5890,6 +5928,12 @@ class TelegramAdapter(TelegramContactMixin, TelegramHeldInboundMixin, TelegramRe
             return
         if await self.consume_vault_code_reply(msg):  # a one-time code: deleted, handed over, never a turn
             return
+        from harness.panel import handle_text as _harness_panel_text, is_panel_command
+        if is_panel_command(msg.text or ""):
+            reply = await _harness_panel_text("telegram", str(msg.chat_id), getattr(msg.from_user, "id", None), msg.text or "")
+            if reply is not None:
+                await self._send_harness_reply(str(msg.chat_id), reply)
+                return
         if not self._gate_or_observe(msg, update, MessageType.TEXT):
             return
         await self._ensure_forum_commands(update.message)
@@ -5906,6 +5950,12 @@ class TelegramAdapter(TelegramContactMixin, TelegramHeldInboundMixin, TelegramRe
             self._log_blocked_user(msg)
             return
         await self._ensure_forum_commands(msg)
+        from harness.panel import handle_text as _harness_panel_text, is_panel_command
+        if is_panel_command(msg.text or ""):
+            reply = await _harness_panel_text("telegram", str(msg.chat_id), getattr(msg.from_user, "id", None), msg.text or "")
+            if reply is not None:
+                await self._send_harness_reply(str(msg.chat_id), reply)
+                return
         event = await self._build_triggered_event(msg, update, MessageType.COMMAND)
         # A >4096-char command paste arrives as a near-limit COMMAND chunk plus TEXT continuations; dispatching
         # immediately would orphan them. Near-limit commands go through text batching.

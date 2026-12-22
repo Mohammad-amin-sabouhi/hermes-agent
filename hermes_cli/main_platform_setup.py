@@ -112,7 +112,7 @@ def _whatsapp_warn_customer_facing(wa_mode: str, get_env_value) -> None:
     if (get_env_value("WHATSAPP_HOME_CHANNEL") or "").strip() or config.get_home_channel(Platform.WHATSAPP):
         return
     _say("", "  ⚠ This bot answers anyone and has no home channel. Before opening it to customers, see",
-         "    https://hermes-agent.nousresearch.com/docs/user-guide/messaging/whatsapp/#customer-facing-bot")
+         "    https://github.com/Mohammad-amin-sabouhi/hermes-agent#readme/user-guide/messaging/whatsapp/#customer-facing-bot")
 
 
 def _whatsapp_bridge_dependencies_current(bridge_dir) -> bool:
@@ -283,12 +283,12 @@ def cmd_whatsapp(args):
         _say("  Next steps:", "    1. Start the gateway:  hermes gateway",
              "    2. Send a message to the bot's WhatsApp number",
              "    3. The agent will reply automatically", "",
-             "  Tip: Agent responses are prefixed with '☤ Hermes Agent'")
+             "  Tip: Agent responses are prefixed with '☤ Harness Agent'")
     else:
         _say("  Next steps:", "    1. Start the gateway:  hermes gateway",
              "    2. Open WhatsApp → Message Yourself",
              "    3. Type a message — the agent will reply", "",
-             "  Tip: Agent responses are prefixed with '☤ Hermes Agent'",
+             "  Tip: Agent responses are prefixed with '☤ Harness Agent'",
              "  so you can tell them apart from your own messages.")
     _say("", "  Or install as a service: hermes gateway install")
 

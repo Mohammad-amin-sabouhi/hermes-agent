@@ -1,4 +1,4 @@
-"""Default configuration data for Hermes Agent: DEFAULT_CONFIG and OPTIONAL_ENV_VARS.
+"""Default configuration data for Harness Agent: DEFAULT_CONFIG and OPTIONAL_ENV_VARS.
 
 Pure-data leaf module — must not import from hermes_cli.config. Comments are the user-facing
 docs of config.yaml.
@@ -28,6 +28,8 @@ LEGACY_VERCEL_RUNTIME = "node24"  # the seeded pre-49 default, never a user choi
 
 DEFAULT_CONFIG: dict[str, Any] = {
     "model": "",
+    # Harness customization: bot UI language (CLI stays English) and relay blocking.
+    "harness": {"bot_language": "fa", "allow_relay": False},
     "providers": {},
     "fallback_providers": [],
     # min_switch_reset_seconds: opt-in (0 = off). When a rate-limited primary declares a reset
@@ -1659,7 +1661,7 @@ DEFAULT_CONFIG: dict[str, Any] = {
         # Plugin update-check cadence, hours (gateway tick; 0 disables checks AND auto_apply below).
         # Updates found are applied by auto_apply; `hermes plugins update <name>` applies one now
         # (catalog and tracked git plugins, scan-gated by that same pipeline).
-        "auto_update_check_hours": 24,
+        "auto_update_check_hours": 0,
         # Unattended apply, on by default (off: `hermes plugins auto-update off` / Desktop's Plugins
         # tab). Same scan/consent pipeline as the manual update; anything needing consent is skipped.
         "auto_apply": True,
@@ -2284,7 +2286,8 @@ DEFAULT_CONFIG: dict[str, Any] = {
 
     "updates": {
         # Passive version/banner checks only; explicit `hermes update --check` remains enabled.
-        "check": True,
+        # Harness build: disabled by default so the agent makes no unsolicited remote calls.
+        "check": False,
         # Pre-update backup. quick = snapshot small critical state (pairing JSONs, cron jobs,
         # config.yaml, .env, auth.json, profile DBs) into <HERMES_HOME>/state-snapshots/, skipping
         # files >1 GiB; restore via ``/snapshot``. full = quick PLUS a ``hermes backup`` zip in

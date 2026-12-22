@@ -107,7 +107,7 @@ def build_dashboard_parser(
     """Attach ``dashboard`` (browser UI) and ``serve`` (headless backend the desktop spawns)."""
     dashboard_parser = subparsers.add_parser(
         "dashboard", help="Start the web UI dashboard (deprecated)",
-        description="Launch the Hermes Agent web dashboard for managing config, API keys, and sessions",
+        description="Launch the Harness Agent web dashboard for managing config, API keys, and sessions",
         epilog=DASHBOARD_DEPRECATION,
     )
     _add_server_runtime_args(dashboard_parser)

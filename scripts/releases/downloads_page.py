@@ -285,10 +285,10 @@ def _page_intro(
             "actually staged in the bucket are listed.</p>"
         )
     if channel_page and not is_attempt and channel == "canary":
-        title = "Hermes Agent Canary — nightly preview builds"
+        title = "Harness Agent Canary — nightly preview builds"
         return title, [
             f"<h1>{html.escape(title)}</h1>",
-            "<p>Hermes Agent Canary installs side by side with Hermes Agent Stable as a separate app "
+            "<p>Harness Agent Canary installs side by side with Harness Agent Stable as a separate app "
             "and provides the <code>hermes-canary</code> CLI, without replacing your Stable installation.</p>",
             '<p class="caution"><strong>Back up your Hermes home directory before switching:</strong> '
             "Stable and Canary share the same Hermes home (<code>~/.hermes/</code> on macOS/Linux, "

@@ -358,7 +358,7 @@ async def mcp_oauth_callback(
         return HTMLResponse(
             render_oauth_callback_page(
                 heading="Sign-in link expired.",
-                subtitle="Return to Hermes Agent and start sign-in again.",
+                subtitle="Return to Harness Agent and start sign-in again.",
                 status="error",
                 pill=server_name,
             ),
@@ -383,7 +383,7 @@ async def mcp_oauth_callback(
         return HTMLResponse(
             render_oauth_callback_page(
                 heading="Sign-in canceled." if canceled else "Authorization failed.",
-                subtitle="Return to Hermes Agent for details.",
+                subtitle="Return to Harness Agent for details.",
                 status="canceled" if canceled else "error",
                 pill=server_name,
             ),
@@ -393,7 +393,7 @@ async def mcp_oauth_callback(
     return HTMLResponse(
         render_oauth_callback_page(
             heading="Authorization received.",
-            subtitle="You can close this tab and return to Hermes Agent.",
+            subtitle="You can close this tab and return to Harness Agent.",
             status="success",
             pill=server_name,
         ),

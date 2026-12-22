@@ -32,7 +32,7 @@ logger = logging.getLogger("tools.skills_hub")
 # dispatch deploy on main (the scheduled skills-index refresh is a dispatch).
 HERMES_INDEX_URLS = (
     "https://hermes-assets.nousresearch.com/api/skills-index.json",
-    "https://hermes-agent.nousresearch.com/docs/api/skills-index.json",
+    "https://github.com/Mohammad-amin-sabouhi/hermes-agent#readme/api/skills-index.json",
 )
 HERMES_INDEX_TTL = 6 * 3600  # 6 hours
 

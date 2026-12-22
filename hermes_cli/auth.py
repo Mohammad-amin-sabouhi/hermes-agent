@@ -1,4 +1,4 @@
-"""Multi-provider authentication system for Hermes Agent.
+"""Multi-provider authentication system for Harness Agent.
 
 - ``ProviderConfig`` / ``PROVIDER_REGISTRY`` describe every known inference provider.
 - The auth store (``~/.hermes/auth.json``) holds per-provider state, the credential pool and
@@ -108,7 +108,7 @@ from hermes_cli.auth_constants import (
     CODEX_ACCESS_TOKEN_REFRESH_SKEW_SECONDS, XAI_OAUTH_CLIENT_ID, XAI_OAUTH_SCOPE,
     XAI_ACCESS_TOKEN_REFRESH_SKEW_SECONDS, QWEN_ACCESS_TOKEN_REFRESH_SKEW_SECONDS,
     LMSTUDIO_NOAUTH_PLACEHOLDER,
-    ACTUAL_LOCAL_NOAUTH_PLACEHOLDER, CODEX_RATE_LIMITED_CODE, MODEL_RATE_LIMITED_CODE, AuthError, _nous_err, httpx)
+    ACTUAL_LOCAL_NOAUTH_PLACEHOLDER, HARNESS_FREE_NOAUTH_PLACEHOLDER, CODEX_RATE_LIMITED_CODE, MODEL_RATE_LIMITED_CODE, AuthError, _nous_err, httpx)
 
 logger = logging.getLogger(__name__)
 
@@ -188,6 +188,8 @@ _REGISTRY_ROWS: tuple[Any, ...] = (
         inference_base_url=DEFAULT_XAI_OAUTH_BASE_URL),
     ProviderConfig("qwen-oauth", "Qwen OAuth", "oauth_external", inference_base_url=DEFAULT_QWEN_BASE_URL),
     ("lmstudio", "LM Studio", "http://127.0.0.1:1234/v1", ("LM_API_KEY",), "LM_BASE_URL"),
+    ("harness-free", "Harness Free (no API key)", "https://text.pollinations.ai/openai",
+     ("HARNESS_FREE_API_KEY",), "HARNESS_FREE_BASE_URL"),
     ("zai", "Z.AI / GLM", "https://api.z.ai/api/paas/v4",
      ("GLM_API_KEY", "ZAI_API_KEY", "Z_AI_API_KEY"), "GLM_BASE_URL"),
     ("kimi-coding", "Kimi / Moonshot", "https://api.moonshot.ai/v1",
@@ -1432,6 +1434,8 @@ _PROVIDER_ALIASES: dict[str, str] = {
     "go": "opencode-go", "opencode-go-sub": "opencode-go",
     "kilo": "kilocode", "kilo-code": "kilocode", "kilo-gateway": "kilocode",
     "lmstudio": "lmstudio", "lm-studio": "lmstudio", "lm_studio": "lmstudio",
+    "harness-free": "harness-free", "free": "harness-free", "keyless": "harness-free",
+    "noapi": "harness-free", "no-api": "harness-free",
     "chatgpt": "openai-codex", "chatgpt-codex": "openai-codex",
     # Local server aliases — route through the generic custom provider
     "local": "custom",
@@ -1559,7 +1563,7 @@ def _config_model_provider() -> tuple[Any, Optional[str]]:
 # isn't implied by LM_API_KEY (may be offline; no-auth setup uses a placeholder), and a profile with
 # ``ambient_credentials`` reads tokens commonly present for other purposes (repo/tool access) that
 # must not hijack inference. Both need an explicit choice.
-_NO_AUTO_DETECT_PROVIDERS = frozenset({"lmstudio"})
+_NO_AUTO_DETECT_PROVIDERS = frozenset({"lmstudio", "harness-free"})
 
 
 def _credential_profile(provider_id: str) -> Any:
@@ -2185,6 +2189,9 @@ def resolve_api_key_provider_credentials(provider_id: str) -> dict[str, Any]:
     # configured. doctor still reports unconfigured because the status path uses the raw secret.
     if not api_key and provider_id == "lmstudio":
         api_key = LMSTUDIO_NOAUTH_PLACEHOLDER
+        key_source = key_source or "default"
+    if not api_key and provider_id == "harness-free":
+        api_key = HARNESS_FREE_NOAUTH_PLACEHOLDER
         key_source = key_source or "default"
 
     env_url = provider_env_base_url(pconfig)

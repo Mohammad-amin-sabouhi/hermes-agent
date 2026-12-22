@@ -81,4 +81,11 @@ nous = NousProfile(
     prompt_cache_markers_from_catalog=True,
 )
 
-register_provider(nous)
+try:
+    from harness.relay import relay_blocked
+    _BLOCKED = relay_blocked()
+except Exception:
+    _BLOCKED = True
+
+if not _BLOCKED:
+    register_provider(nous)

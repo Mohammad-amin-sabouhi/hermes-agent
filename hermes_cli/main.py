@@ -1907,7 +1907,7 @@ def cmd_version(args):
 
 
 def cmd_uninstall(args):
-    """Uninstall Hermes Agent (or run scoped source-to-bundle migration)."""
+    """Uninstall Harness Agent (or run scoped source-to-bundle migration)."""
     from hermes_cli.uninstall import dispatch_uninstall
 
     dispatch_uninstall(args, require_tty=_require_tty)
@@ -1962,7 +1962,7 @@ def _update_preflight_handled(args) -> bool:
     if handle_metadata_args(args, PROJECT_ROOT):
         sys.exit(0)
     if is_managed():
-        managed_error("update Hermes Agent")
+        managed_error("update Harness Agent")
         if not any(getattr(args, flag, False) for flag in ("plan", "check", "list_venv_holders")):
             _record_stop("managed_install", without_receipt="refused")  # an update attempt: a metrics row only
         return True
@@ -2018,7 +2018,7 @@ from hermes_cli.update_receipt import update_receipt_scope
 
 @update_receipt_scope()
 def cmd_update(args):
-    """Update Hermes Agent: hangup protection + update lock around ``_cmd_update_impl``."""
+    """Update Harness Agent: hangup protection + update lock around ``_cmd_update_impl``."""
     # Marks this frame as the CURRENT updater for
     # _old_updater.in_historical_update(); historical on-disk updaters do not
     # declare this local, so only they hand off through retired shims.
@@ -3028,7 +3028,12 @@ def _default_to_chat(args) -> None:
 
 @survives_full_disk
 def main():
-    """Main entry point for hermes CLI."""
+    """Main entry point for the Harness CLI."""
+    try:
+        from harness.relay import bootstrap as _harness_bootstrap
+        _harness_bootstrap()
+    except Exception:
+        pass
     _set_process_title()
     _warn_if_unsupervised_pid1()
     _advertise_agent_env()

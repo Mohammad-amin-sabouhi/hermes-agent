@@ -4726,6 +4726,11 @@ def _guard_corrupt_user_config() -> None:
 
 def main():
     """CLI entry point for the gateway."""
+    try:
+        from harness.relay import bootstrap as _harness_bootstrap
+        _harness_bootstrap()
+    except Exception:
+        pass
     # Before any config-dependent startup (watchdog, DB opens, provider resolution).
     _guard_corrupt_user_config()
     from hermes_cli.resource_limits import apply_malloc_arena_max  # runs before any thread (glibc latches)

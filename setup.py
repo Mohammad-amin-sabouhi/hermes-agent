@@ -2,7 +2,7 @@
 setup.py — wheel/sdist build guard.
 
 pip/PyPI and Homebrew are no longer supported distribution methods for
-Hermes Agent (see apps/docs/content/en/getting-started/platform-support.md). The
+Harness Agent (see apps/docs/content/en/getting-started/platform-support.md). The
 wheel would ship without bundled assets (locales, skills,
 web_dist, tui_dist, plugin manifests) since those are resolved at runtime
 via env-var overrides set by the nix wrapper or the source-checkout layout.
@@ -36,7 +36,7 @@ _IN_NIX_BUILD = os.environ.get("HERMES_NIX_BUILD") == "1"
 _BLOCK_MESSAGE = (
     "Building wheels or sdists for hermes-agent is not supported.\n"
     "Hermes is distributed via the shell installer, Docker image, or Nix.\n"
-    "See: https://hermes-agent.nousresearch.com/docs/getting-started/installation\n"
+    "See: https://github.com/Mohammad-amin-sabouhi/hermes-agent#readme/getting-started/installation\n"
     "\n"
     "If you are developing, use an editable install instead:\n"
     "  source ./activate  # PowerShell: . .\\activate.ps1\n"

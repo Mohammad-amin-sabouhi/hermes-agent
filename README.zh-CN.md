@@ -1,8 +1,8 @@
 <p align="center">
-  <a href="https://hermesagent.com/"><img src="assets/banner.png" alt="Hermes Agent" width="100%"></a>
+  <a href="https://hermesagent.com/"><img src="assets/banner.png" alt="Harness Agent" width="100%"></a>
 </p>
 
-<h1 align="center">Hermes Agent ☤</h1>
+<h1 align="center">Harness Agent ☤</h1>
 
 <p align="center">
   <strong>能不断自我改进的 AI 智能体，来自 <a href="https://nousresearch.com">Nous Research</a></strong>
@@ -16,8 +16,8 @@
 </p>
 
 <p align="center" dir="ltr">
-  <a href="https://apps.apple.com/us/app/hermes-agent-by-nous-research/id6807440627"><img src="assets/app-store-badge.svg" height="40" alt="在 App Store 下载 iPhone 版 Hermes Agent"></a>&nbsp;
-  <a href="https://play.google.com/store/apps/details?id=ai.nousresearch.hermes.mobile"><img src="assets/google-play-badge.png" width="134" height="40" alt="在 Google Play 下载 Android 版 Hermes Agent"></a>
+  <a href="https://apps.apple.com/us/app/hermes-agent-by-nous-research/id6807440627"><img src="assets/app-store-badge.svg" height="40" alt="在 App Store 下载 iPhone 版 Harness Agent"></a>&nbsp;
+  <a href="https://play.google.com/store/apps/details?id=ai.nousresearch.hermes.mobile"><img src="assets/google-play-badge.png" width="134" height="40" alt="在 Google Play 下载 Android 版 Harness Agent"></a>
 </p>
 
 <p align="center" dir="ltr"><a href="README.md">English</a> · <a href="README.es.md">Español</a> · <strong>简体中文</strong> · <a href="README.ur-pk.md">اردو</a></p>
@@ -214,7 +214,7 @@ PM 引导、Python 3.14 测试环境和规范验证命令见
 - 📚 [技能中心](https://agentskills.io)
 - 🐛 [问题反馈](https://github.com/NousResearch/hermes-agent/issues)
 - 💡 [讨论区](https://github.com/NousResearch/hermes-agent/discussions)
-- 🔌 [HermesClaw](https://github.com/AaronWong1999/hermesclaw) — 社区微信桥接：在同一微信账号上运行 Hermes Agent 和 OpenClaw。
+- 🔌 [HermesClaw](https://github.com/AaronWong1999/hermesclaw) — 社区微信桥接：在同一微信账号上运行 Harness Agent 和 OpenClaw。
 
 ---
 

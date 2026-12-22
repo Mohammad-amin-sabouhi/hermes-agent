@@ -331,21 +331,21 @@ def _packaged_channel_refusal_hint(stamp: dict) -> str | None:
             return (
                 "Microsoft Store manages updates for this Stable build. "
                 "Canary (nightly preview builds) is a separate app "
-                "(Hermes Agent Canary / hermes-canary) you can install side by side.\n"
+                "(Harness Agent Canary / hermes-canary) you can install side by side.\n"
                 "Learn more:\n"
                 f"  {_DESKTOP_STORE_CANARY_DOCS_URL}"
             )
         return (
             "Packaged channels are separate side-by-side apps "
-            "(Hermes Agent vs Hermes Agent Canary / hermes-canary).\n"
+            "(Harness Agent vs Harness Agent Canary / hermes-canary).\n"
             "To try Canary (nightly preview builds), install it side by side from:\n"
             f"  {_DESKTOP_CANARY_DOWNLOADS_URL}"
         )
     if packaged_channel == CHANNEL_CANARY:
         return (
             "This package follows Canary (nightly preview builds) as a separate side-by-side app "
-            "(Hermes Agent Canary / hermes-canary).\n"
-            "To also use Stable releases, install Hermes Agent side by side on macOS/Windows "
+            "(Harness Agent Canary / hermes-canary).\n"
+            "To also use Stable releases, install Harness Agent side by side on macOS/Windows "
             "(or see Linux install options; Stable Linux AppImages are not always published):\n"
             f"  {_DESKTOP_STABLE_DOWNLOADS_URL}"
         )
@@ -353,21 +353,21 @@ def _packaged_channel_refusal_hint(stamp: dict) -> str | None:
     if branding == "separate":
         return (
             f"This package is built for the {packaged_channel} channel as a separate side-by-side app.\n"
-            "To also use Stable releases, install Hermes Agent side by side on macOS/Windows "
+            "To also use Stable releases, install Harness Agent side by side on macOS/Windows "
             "(or see Linux install options; Stable Linux AppImages are not always published):\n"
             f"  {_DESKTOP_STABLE_DOWNLOADS_URL}"
         )
     if branding == "stable":
         return (
             f"This package is built for the {packaged_channel} channel and shares the Stable "
-            "Hermes Agent app identity.\n"
-            "To switch to regular Stable releases, install Hermes Agent on macOS/Windows "
+            "Harness Agent app identity.\n"
+            "To switch to regular Stable releases, install Harness Agent on macOS/Windows "
             "(or see Linux install options):\n"
             f"  {_DESKTOP_STABLE_DOWNLOADS_URL}"
         )
     return (
         f"This package is built for the {packaged_channel} channel.\n"
-        "To use regular Stable releases, install Hermes Agent on macOS/Windows "
+        "To use regular Stable releases, install Harness Agent on macOS/Windows "
         "(or see Linux install options):\n"
         f"  {_DESKTOP_STABLE_DOWNLOADS_URL}"
     )

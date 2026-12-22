@@ -21,7 +21,7 @@ Hermes clients fetch, which a web redirect cannot repair.
 
 Live URL (after ``deploy-site.yml`` runs on merge to main):
 ``https://hermes-assets.nousresearch.com/api/model-catalog.json``, a mirror of
-``https://hermes-agent.nousresearch.com/docs/api/model-catalog.json``
+``https://github.com/Mohammad-amin-sabouhi/hermes-agent#readme/api/model-catalog.json``
 """
 
 from __future__ import annotations
@@ -76,7 +76,7 @@ def build_catalog() -> dict:
         "updated_at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "metadata": {
             "source": "hermes-agent repo",
-            "docs": "https://hermes-agent.nousresearch.com/docs/reference/model-catalog",
+            "docs": "https://github.com/Mohammad-amin-sabouhi/hermes-agent#readme/reference/model-catalog",
         },
         "providers": {
             "openrouter": {

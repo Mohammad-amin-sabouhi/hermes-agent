@@ -35,7 +35,7 @@ DEFAULT_CATALOG_URL = "https://hermes-assets.nousresearch.com/api/model-catalog.
 # released clients fetch it and a web redirect cannot repair a raw path.
 # scripts/build_model_catalog.py keeps the two byte-identical.
 DEFAULT_CATALOG_FALLBACK_URLS: tuple[str, ...] = (
-    "https://hermes-agent.nousresearch.com/docs/api/model-catalog.json",
+    "https://github.com/Mohammad-amin-sabouhi/hermes-agent#readme/api/model-catalog.json",
     "https://raw.githubusercontent.com/NousResearch/hermes-agent/main/apps/docs/public/api/model-catalog.json",
     "https://raw.githubusercontent.com/NousResearch/hermes-agent/main/website/static/api/model-catalog.json",
 )

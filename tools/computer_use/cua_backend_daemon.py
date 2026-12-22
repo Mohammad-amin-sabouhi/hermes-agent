@@ -30,7 +30,7 @@ logger = logging.getLogger("tools.computer_use.cua_backend")
 
 # The only bundle identity the private daemon may launch through, and the teams that sign official
 # releases: Cua's own teams plus Nous Research, which re-signs the CuaDriver.app bundled inside
-# Hermes Agent.app. Exact matches only: a suffixed identifier or other team is an impostor.
+# Harness Agent.app. Exact matches only: a suffixed identifier or other team is an impostor.
 _CUA_DRIVER_TEAM_IDS = ("4YEC26S9KF", "YCK386LBJ7", "763K57MW7Z")
 _QUIET_ERRORS = (OSError, subprocess.SubprocessError)
 
@@ -145,7 +145,7 @@ def connect_failure_reason(driver_cmd: Optional[str], start_failure: str) -> str
 
     ``cua-driver mcp`` uses whatever daemon listens on the default socket and only when none does relaunches
     ``/Applications/CuaDriver.app`` (#167160), which fails opaquely ("launching /Applications/CuaDriver.app
-    exited Some(1)") on a Mac with only the app bundled in Hermes Agent.app. A daemon that became ready late is
+    exited Some(1)") on a Mac with only the app bundled in Harness Agent.app. A daemon that became ready late is
     not blamed: the listener is rechecked."""
     if not driver_cmd or not start_failure or os.path.isdir(_DRIVER_FALLBACK_APP):
         return ""

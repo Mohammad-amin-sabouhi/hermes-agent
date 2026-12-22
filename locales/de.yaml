@@ -566,7 +566,7 @@ gateway:
     timed_out: "❌ Zeitüberschreitung des Hermes-Updates nach 30 Minuten."
     finished_success: "✅ Hermes-Update erfolgreich abgeschlossen."
     last_lines: "{msg}\n\nLetzte Zeilen:\n```\n{tail}\n```"
-    managed_action: "Hermes Agent aktualisieren"
+    managed_action: "Harness Agent aktualisieren"
     not_applicable: "✗ `hermes update` gilt nicht für diese Installation ({method}).\nAktualisieren Sie mit: {command}"
   usage:
     rate_limits: "⏱️ **Ratenlimits:** {state}"
@@ -1505,9 +1505,9 @@ platform:
       attachments_not_deliverable: "[{count} Anhang/Anhänge erzeugt; aus Cron nicht zustellbar]"
   email:
     image_line: "Bild: {url}"
-    standalone_subject: "Hermes Agent"
+    standalone_subject: "Harness Agent"
   irc:
-    quit_message: "Hermes Agent wird heruntergefahren"
+    quit_message: "Harness Agent wird heruntergefahren"
     standalone_quit: "zugestellt"
   relay:
     confirm_approve_once: "Einmalig genehmigen"
@@ -1538,7 +1538,7 @@ slash:
   sethome:
     description: "Diesen Chat als Home-Kanal festlegen"
   update:
-    description: "Hermes Agent auf die neueste Version aktualisieren"
+    description: "Harness Agent auf die neueste Version aktualisieren"
   category:
     session: "Sitzung"
     configuration: "Konfiguration"
@@ -2201,7 +2201,7 @@ cli:
     images_attached_one: "📎 {count} Bild angehängt"
     images_attached_other: "📎 {count} Bilder angehängt"
     command_interrupted: "Befehl unterbrochen."
-    welcome: "Willkommen bei Hermes Agent! Geben Sie Ihre Nachricht ein oder /help für Befehle."
+    welcome: "Willkommen bei Harness Agent! Geben Sie Ihre Nachricht ein oder /help für Befehle."
     vscode_images_hint: "VS Code kann hier Bilder in voller Auflösung anzeigen: aktiviere terminal.integrated.enableImages in den Einstellungen."
     activated_skills_label: "Aktivierte Skills:"
     redaction_disabled_title: "⚠  Schwärzung von Geheimnissen ist DEAKTIVIERT"
@@ -2307,7 +2307,7 @@ cli:
   render:
     response_transformed: "[Antwort nach dem Streaming umgewandelt]"
     banner_tagline: "{name} - KI-Agenten-Framework"
-    banner_version: "Hermes Agent v{version} ({date})"
+    banner_version: "Harness Agent v{version} ({date})"
   subagents:
     cannot_steer_process: "Hintergrundprozesse können nicht gesteuert werden; stoppen Sie sie oder lesen Sie das Log."
     count_live: "{count} aktiv"
@@ -3189,12 +3189,12 @@ cli:
       usage: "/timestamps [on|off|status]"
       label: "Nachrichten-Zeitstempel"
     update:
-      managed_action: "Hermes Agent aktualisieren"
+      managed_action: "Harness Agent aktualisieren"
       choice_update: "Jetzt aktualisieren"
-      choice_update_desc: "aktuelle Sitzung beenden und Hermes Agent aktualisieren"
+      choice_update_desc: "aktuelle Sitzung beenden und Harness Agent aktualisieren"
       choice_cancel: "Abbrechen"
       choice_cancel_desc: "aktuelle Sitzung beibehalten"
-      title: "☤  Hermes Agent aktualisieren"
+      title: "☤  Harness Agent aktualisieren"
       detail: "Dies beendet die aktuelle Sitzung und führt `hermes update` aus."
       cancelled: "🟡 /update abgebrochen."
       launching: "☤ Update wird gestartet..."
@@ -3214,7 +3214,7 @@ cli:
     fix_lm_studio: "LM-Studio-Lösung: Kontextlänge in den Modelleinstellungen setzen → Modell neu laden"
     fix_local_server: "Lösung: Starten Sie Ihren Server mit mindestens {tokens_k}K Kontext (llama.cpp: -c {tokens}) oder setzen Sie model.ollama_num_ctx in config.yaml auf das tatsächlich bereitgestellte Fenster"
     fix_config: "Lösung: Setzen Sie model.context_length in config.yaml oder erhöhen Sie die Kontext-Einstellung Ihres Servers"
-    hermes_models_not_agentic: "⚠  Die Modelle Nous Research Hermes 3 & 4 sind NICHT agentisch und nicht für den Einsatz mit Hermes Agent ausgelegt."
+    hermes_models_not_agentic: "⚠  Die Modelle Nous Research Hermes 3 & 4 sind NICHT agentisch und nicht für den Einsatz mit Harness Agent ausgelegt."
     hermes_models_lack_tools: "Ihnen fehlen die Tool-Calling-Fähigkeiten, die für Agent-Workflows nötig sind. Verwenden Sie besser ein agentisches Modell (Claude, GPT, Gemini, DeepSeek usw.)."
     hermes_models_switch_hint: "Wechseln mit: /model sonnet  oder  /model gpt5"
     project_skills_loaded: "◆ {count} Projekt-Skill(s) aus diesem Repo geladen"

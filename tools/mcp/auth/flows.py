@@ -389,20 +389,20 @@ def _make_callback_handler() -> tuple[type[_OAuthCallbackHandler], dict]:
                 status = 404
                 body = render_oauth_callback_page(
                     heading="Not found.",
-                    subtitle="Return to Hermes Agent to continue.",
+                    subtitle="Return to Harness Agent to continue.",
                     status="error",
                 )
             elif not _claim_result(result, self.result_lock, auth_code=parsed["code"], state=parsed["state"],
                                    error=parsed["error"], iss=parsed["iss"]):
                 body = render_oauth_callback_page(
                     heading="Authorization already received.",
-                    subtitle="You can close this tab and return to Hermes Agent.",
+                    subtitle="You can close this tab and return to Harness Agent.",
                     status="success",
                 )
             elif parsed["code"]:
                 body = render_oauth_callback_page(
                     heading="Authorization received.",
-                    subtitle="You can close this tab and return to Hermes Agent.",
+                    subtitle="You can close this tab and return to Harness Agent.",
                     status="success",
                 )
             else:
@@ -411,9 +411,9 @@ def _make_callback_handler() -> tuple[type[_OAuthCallbackHandler], dict]:
                 body = render_oauth_callback_page(
                     heading="Sign-in canceled." if canceled else "Authorization failed.",
                     subtitle=(
-                        "You can close this tab and try again from Hermes Agent."
+                        "You can close this tab and try again from Harness Agent."
                         if canceled
-                        else f"Error: {err_code}. Return to Hermes Agent to try again."
+                        else f"Error: {err_code}. Return to Harness Agent to try again."
                     ),
                     status="canceled" if canceled else "error",
                 )
@@ -482,7 +482,7 @@ _SSH_HINT_LOOPBACK = (
     "         ssh -N -L {port}:127.0.0.1:{port} <user>@<this-host>\n"
     "       then open the URL above and let it redirect normally.\n"
     "\n"
-    "  See: https://hermes-agent.nousresearch.com/docs/guides/oauth-over-ssh\n")
+    "  See: https://github.com/Mohammad-amin-sabouhi/hermes-agent#readme/guides/oauth-over-ssh\n")
 
 
 def _announce_authorization_url(
@@ -828,7 +828,7 @@ def _build_client_metadata(cfg: dict) -> OAuthClientMetadata:
         raise RuntimeError("pydantic.AnyUrl is required to build OAuthClientMetadata")
     auth_method = cfg.get("token_endpoint_auth_method") or ("client_secret_post" if cfg.get("client_secret") else "none")
     metadata_kwargs: dict[str, Any] = {
-        "client_name": cfg.get("client_name", "Hermes Agent"),
+        "client_name": cfg.get("client_name", "Harness Agent"),
         "redirect_uris": [AnyUrl(_resolve_redirect_uri(cfg, port))],
         "grant_types": ["authorization_code", "refresh_token"],
         "response_types": ["code"],

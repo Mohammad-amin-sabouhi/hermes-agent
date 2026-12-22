@@ -1,4 +1,4 @@
-# Hermes Agent - Development Guide
+# Harness Agent - Development Guide
 
 Read each area's auto-loaded `AGENTS.md` before editing. `scripts/check`: 12k chars here,
 30k per chain. Long form: `apps/docs/content/en/developer-guide/`.

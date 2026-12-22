@@ -1,0 +1,10 @@
+# Persian (fa) locale for Harness Agent core strings.
+# The bot's own UI language is stored separately (harness.bot_language) so the
+# CLI never switches to Persian text.
+meta:
+  code: fa
+  name: فارسی
+  rtl: true
+gateway:
+  approval_expired: "⚠️ مهلت تأیید تمام شد. دوباره از ایجنت بخواهید تلاش کند."
+  draining: "⏳ در حال تخلیه {count} نشست فعال پیش از راه‌اندازی مجدد..."

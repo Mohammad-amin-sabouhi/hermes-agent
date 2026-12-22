@@ -1,8 +1,8 @@
 <p align="center">
-  <a href="https://hermesagent.com/"><img src="assets/banner.png" alt="Hermes Agent" width="100%"></a>
+  <a href="https://hermesagent.com/"><img src="assets/banner.png" alt="Harness Agent" width="100%"></a>
 </p>
 
-<h1 align="center">Hermes Agent ☤</h1>
+<h1 align="center">Harness Agent ☤</h1>
 
 <p align="center">
   <strong>The self-improving AI agent from <a href="https://nousresearch.com">Nous Research</a></strong>
@@ -16,11 +16,23 @@
 </p>
 
 <p align="center" dir="ltr">
-  <a href="https://apps.apple.com/us/app/hermes-agent-by-nous-research/id6807440627"><img src="assets/app-store-badge.svg" height="40" alt="Download Hermes Agent for iPhone on the App Store"></a>&nbsp;
-  <a href="https://play.google.com/store/apps/details?id=ai.nousresearch.hermes.mobile"><img src="assets/google-play-badge.png" width="134" height="40" alt="Get Hermes Agent for Android on Google Play"></a>
+  <a href="https://apps.apple.com/us/app/hermes-agent-by-nous-research/id6807440627"><img src="assets/app-store-badge.svg" height="40" alt="Download Harness Agent for iPhone on the App Store"></a>&nbsp;
+  <a href="https://play.google.com/store/apps/details?id=ai.nousresearch.hermes.mobile"><img src="assets/google-play-badge.png" width="134" height="40" alt="Get Harness Agent for Android on Google Play"></a>
 </p>
 
 <p align="center" dir="ltr"><strong>English</strong> · <a href="README.es.md">Español</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ur-pk.md">اردو</a></p>
+
+## Harness customization (this fork)
+
+This build is rebranded and customized as **Harness Agent**:
+
+- **Telegram + Bale bots** with the same full control panel. Bale uses its Telegram-compatible Bot API (`https://tapi.bale.ai`) over long polling: set `BALE_BOT_TOKEN` (from BotFather in Bale) and run the gateway.
+- **Control the whole agent from the bot** with colored inline ("glass") buttons: open `/panel` (or `/menu`). Manage models, keyless free models, language, settings, tools, speed, status and defaults.
+- **Bot language selector**: Persian (فارسی) and English. Stored in `harness.bot_language`; the CLI stays English-only.
+- **Keyless free models**: provider `harness-free` (Pollinations cloud + local Ollama / LM Studio) plus quick text tools: `/clean`, `/edit`, `/sort`, `/summary`, `/translate`, `/markdown`. Several lightweight endpoints are raced and the fastest answer wins; clean/sort fall back to instant local logic.
+- **Relay connections cut by default**: Nous Research relay/portal/telemetry hosts and the Vercel AI gateway are blocked (outbound guard + disabled Nous provider, update checks and plugin auto-update). Toggle in the bot under Settings if you ever need it.
+- **Speed-first defaults**: streaming toggle, fast-mode toggle, local deterministic fallbacks and direct keyless endpoints.
+- Windows and Android surfaces from the upstream tree are kept for future use; current focus is Telegram, Bale and server.
 
 Hermes remembers your preferences, searches past conversations, and turns complex tasks into reusable skills. Run it on your laptop or a server and pick up the conversation from your phone.
 
@@ -263,7 +275,7 @@ for activation, daily use, dependency changes, and leaving the environment.
 - 📚 [Skills Hub](https://agentskills.io)
 - 🐛 [Issues](https://github.com/NousResearch/hermes-agent/issues)
 - 🔌 [computer-use-linux](https://github.com/avifenesh/computer-use-linux) — Linux desktop-control MCP server for Hermes and other MCP hosts, with AT-SPI accessibility trees, Wayland/X11 input, screenshots, and compositor window targeting.
-- 🔌 [HermesClaw](https://github.com/AaronWong1999/hermesclaw) — Community WeChat bridge: Run Hermes Agent and OpenClaw on the same WeChat account.
+- 🔌 [HermesClaw](https://github.com/AaronWong1999/hermesclaw) — Community WeChat bridge: Run Harness Agent and OpenClaw on the same WeChat account.
 
 ---
 
@@ -271,6 +283,6 @@ for activation, daily use, dependency changes, and leaving the environment.
 
 MIT — see [LICENSE](LICENSE).
 
-**Forks & third-party credentials:** Open-source forks and redistributions of Hermes Agent need their own Google Cloud OAuth client and must not reuse Nous Research's Client ID. A fork's own client will not get Connect with Gemini access unless Google approves it.
+**Forks & third-party credentials:** Open-source forks and redistributions of Harness Agent need their own Google Cloud OAuth client and must not reuse Nous Research's Client ID. A fork's own client will not get Connect with Gemini access unless Google approves it.
 
 Built by [Nous Research](https://nousresearch.com).

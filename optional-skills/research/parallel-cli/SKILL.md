@@ -2,7 +2,7 @@
 name: parallel-cli
 description: Agent-native web search, deep research, and enrichment.
 version: 1.2.0
-author: Hermes Agent
+author: Harness Agent
 license: MIT
 platforms: [linux, macos, windows]
 metadata:
