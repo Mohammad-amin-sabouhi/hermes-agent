@@ -1,26 +1,31 @@
 <p align="center">
-  <a href="https://hermesagent.com/"><img src="assets/banner.png" alt="Harness Agent" width="100%"></a>
+  <img src="assets/banner.png" alt="Harness Agent" width="100%">
 </p>
 
 <h1 align="center">Harness Agent ☤</h1>
 
 <p align="center">
-  <strong>The self-improving AI agent from <a href="https://nousresearch.com">Nous Research</a></strong>
+  <strong>Custom AI agent build with Telegram + Bale bots, full bot control panel, Persian/English bot UI, keyless free models and relay blocking.</strong>
 </p>
 
 <p align="center">
-  <a href="https://hermesagent.com/">hermesagent.com</a> ·
-  <a href="https://hermesagent.com/docs/">Docs</a> ·
-  <a href="https://discord.gg/NousResearch">Discord</a> ·
+  <a href="https://github.com/Mohammad-amin-sabouhi/hermes-agent">GitHub</a> ·
+  <a href="https://github.com/Mohammad-amin-sabouhi/hermes-agent/issues">Issues</a> ·
   <a href="LICENSE">MIT</a>
 </p>
 
-<p align="center" dir="ltr">
-  <a href="https://apps.apple.com/us/app/hermes-agent-by-nous-research/id6807440627"><img src="assets/app-store-badge.svg" height="40" alt="Download Harness Agent for iPhone on the App Store"></a>&nbsp;
-  <a href="https://play.google.com/store/apps/details?id=ai.nousresearch.hermes.mobile"><img src="assets/google-play-badge.png" width="134" height="40" alt="Get Harness Agent for Android on Google Play"></a>
-</p>
-
 <p align="center" dir="ltr"><strong>English</strong> · <a href="README.es.md">Español</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ur-pk.md">اردو</a></p>
+
+## توضیحات فارسی
+
+**هارنس ایجنت** یک نسخه کاستوم از پروژه Hermes Agent است که برای کنترل کامل از طریق بات‌های **تلگرام** و **بله** ساخته شده است.
+
+- نصب فقط از همین ریپو انجام می‌شود؛ دستورهای نصب پایین نسخه کاستوم را نصب می‌کنند، نه هرمس اصلی.
+- پنل کامل ایجنت داخل بات با دکمه‌های شیشه‌ای رنگی: `/panel` یا `/menu`.
+- زبان بات: فارسی و انگلیسی. زبان CLI انگلیسی می‌ماند.
+- مدل‌ها و ابزارهای متنی رایگان بدون کلید API: پاک‌سازی، ویرایش، مرتب‌سازی، خلاصه، ترجمه و تبدیل به Markdown.
+- اتصال‌های سرورهای واسط (ریلی) به‌صورت پیش‌فرض قطع است.
+- بخش‌های ویندوز و اندروید پروژه حذف نشده‌اند.
 
 ## Harness customization (this fork)
 
@@ -53,62 +58,65 @@ Use any model you want — [Nous Portal](https://portal.nousresearch.com), OpenR
 
 </details>
 
-## Quick Install
+## Quick Install (Harness Agent fork)
 
-<table dir="ltr">
-<tr>
-  <td width="33%" align="center" valign="top">
-    <a href="https://hermesagent.com/desktop#downloads"><img src="assets/install-desktop.svg" width="32" height="32" alt=""><br><strong>Hermes Desktop</strong></a>
-    <p dir="auto">Use the app on macOS, Windows, or Linux.</p>
-    <a href="https://hermesagent.com/desktop#downloads"><strong>Download Desktop →</strong></a>
-  </td>
-  <td width="33%" align="center" valign="top">
-    <a href="#hermes-cli"><img src="assets/install-cli.svg" width="32" height="32" alt=""><br><strong>Hermes CLI</strong></a>
-    <p dir="auto">Work in a terminal, run scripts, or connect over SSH.</p>
-    <a href="#hermes-cli"><strong>Install the CLI →</strong></a>
-  </td>
-  <td width="33%" align="center" valign="top">
-    <a href="https://hermesagent.com/mobile#download"><img src="assets/install-mobile.svg" width="32" height="32" alt=""><br><strong>Hermes Mobile</strong></a>
-    <p dir="auto">Continue a conversation on iPhone or Android.</p>
-    <a href="https://hermesagent.com/mobile#download"><strong>Get the app →</strong></a>
-  </td>
-</tr>
-</table>
-
-### Hermes CLI
+These commands install **Harness Agent from this repository**, not the upstream Hermes build.
 
 #### Linux, macOS, WSL2
 
 ```bash
-curl -fsSL https://hermesagent.com/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/Mohammad-amin-sabouhi/hermes-agent/main/scripts/install.sh | bash
 ```
 
 #### Windows (native, PowerShell)
 
-> **Heads up:** Native Windows runs Hermes without WSL — CLI, gateway, TUI, and tools all work natively. If you'd rather use WSL2, the Linux/macOS one-liner above works there too. Found a bug? Please [file issues](https://github.com/NousResearch/hermes-agent/issues).
-
 Run this in PowerShell:
 
 ```powershell
-iex (irm https://hermesagent.com/install.ps1)
+iex (irm https://raw.githubusercontent.com/Mohammad-amin-sabouhi/hermes-agent/main/scripts/install.ps1)
 ```
 
-The source installer delegates Python 3.14, Node.js, npm, pnpm, ripgrep, FFmpeg,
-and Python dependencies to PM. If Git is absent, it stages the verified Git
-for Windows archive in Hermes' tool store. It does not replace your system Git.
-See [installation methods](https://hermesagent.com/docs/getting-started/installation)
-for the separate MSIX/App Installer package and its update ownership.
+The installer clones `https://github.com/Mohammad-amin-sabouhi/hermes-agent.git` on the `main` branch and follows this fork for updates.
+Native Windows installs under `%LOCALAPPDATA%\hermes`; Linux, macOS and WSL2 install under `~/.hermes`.
 
-> **Android / Termux:** A signed APT repository is available for aarch64 devices, with a `stable` channel (tagged releases) and a prerelease `canary` channel. The package includes Python, Node.js, and the TUI. Use the [Termux guide](https://hermesagent.com/docs/getting-started/termux), not the desktop/server installer script.
->
-> **Windows:** Native Windows is fully supported — the PowerShell one-liner above installs everything. If you'd rather use WSL2, the Linux command works there too. Native Windows install lives under `%LOCALAPPDATA%\hermes`; WSL2 installs under `~/.hermes` as on Linux.
+#### Direct run from a clone (no installer)
 
-After installation:
+```bash
+git clone https://github.com/Mohammad-amin-sabouhi/hermes-agent.git
+cd hermes-agent
+bash setup-hermes.sh
+source ./activate
+harness gateway setup
+harness gateway run
+```
+
+After the one-line installer finishes:
 
 ```bash
 source ~/.bashrc    # reload shell (or: source ~/.zshrc)
-hermes              # start chatting!
+harness             # start chatting
+harness gateway run # start Telegram/Bale bots
 ```
+
+The `hermes` command stays available as a compatibility alias. The new `harness` command starts this custom build.
+
+### Connect the bots
+
+```bash
+# Telegram
+hermes config set gateway.platforms.telegram.enabled true
+export TELEGRAM_BOT_TOKEN="your-token"
+
+# Bale (https://tapi.bale.ai)
+export BALE_BOT_TOKEN="your-token"
+
+# Optional: restrict Bale access
+export BALE_ALLOWED_USERS="123456789"
+
+harness gateway run
+```
+
+Send `/panel` or `/menu` to the bot. Use `/lang` to switch the bot UI between Persian and English.
 
 ### Troubleshooting
 
@@ -150,37 +158,38 @@ For more context, see the upstream Astral reports: [astral-sh/uv#13553](https://
 ## Getting Started
 
 ```bash
-hermes              # Interactive CLI — start a conversation
-hermes model        # Choose your LLM provider and model
-hermes tools        # Configure which tools are enabled
-hermes config set   # Set individual config values
-hermes config get   # Print individual config values
-hermes gateway      # Start the messaging gateway (Telegram, Discord, etc.)
-hermes setup        # Run the full setup wizard (configures everything at once)
-hermes update       # Update to the latest version
-hermes doctor       # Diagnose any issues
+harness              # Interactive CLI — start a conversation
+harness model        # Choose your LLM provider and model
+harness tools        # Configure which tools are enabled
+harness config set   # Set individual config values
+harness config get   # Print individual config values
+harness gateway      # Start the messaging gateway (Telegram, Bale, etc.)
+harness setup        # Run the full setup wizard (configures everything at once)
+harness update       # Update from this fork's main branch
+harness doctor       # Diagnose any issues
 ```
 
-📖 **[Full documentation →](https://hermesagent.com/docs/)**
+📖 **[Source and issues →](https://github.com/Mohammad-amin-sabouhi/hermes-agent)**
 
 ---
 
-## Skip the API-key collection — Nous Portal
+## Free models without API keys
 
-Hermes works with whatever provider you want — that's not changing. But if you'd rather not collect five separate API keys for the model, web search, image generation, TTS, and a cloud browser, **[Nous Portal](https://portal.nousresearch.com)** covers all of them under one subscription:
+Harness Agent includes the `harness-free` provider and text tools that need no API key:
 
-- **300+ models** — pick any of them with `/model <name>`
-- **Tool Gateway** — web search, image generation (FAL), text-to-speech (OpenAI), cloud browser (Browser Use), all routed through your sub. No extra accounts.
+- **Cloud**: Pollinations (`https://text.pollinations.ai/openai`)
+- **Local**: Ollama (`http://127.0.0.1:11434/v1`) and LM Studio (`http://127.0.0.1:1234/v1`)
+- **Bot tools**: `/clean`, `/edit`, `/sort`, `/summary`, `/translate`, `/markdown`
 
-One command from a fresh install:
+Several lightweight endpoints are tried in parallel and the fastest answer wins. Clean and sort use instant local logic first.
+
+Choose the provider in the bot panel under Models, or from the CLI:
 
 ```bash
-hermes setup --portal
+harness model
 ```
 
-That logs you in via OAuth, sets Nous as your provider, and turns on the Tool Gateway. Check what's wired up any time with `hermes portal info`. Full details on the [Tool Gateway docs page](https://hermesagent.com/docs/user-guide/features/tool-gateway).
-
-You can still bring your own keys per-tool whenever you want — the gateway is per-backend, not all-or-nothing.
+Relay connections (Nous portal, telemetry and Vercel AI gateway) are blocked by default. You can toggle them in the bot panel under Settings.
 
 ---
 
@@ -271,11 +280,8 @@ for activation, daily use, dependency changes, and leaving the environment.
 
 ## Community
 
-- 💬 [Discord](https://discord.gg/NousResearch)
-- 📚 [Skills Hub](https://agentskills.io)
-- 🐛 [Issues](https://github.com/NousResearch/hermes-agent/issues)
-- 🔌 [computer-use-linux](https://github.com/avifenesh/computer-use-linux) — Linux desktop-control MCP server for Hermes and other MCP hosts, with AT-SPI accessibility trees, Wayland/X11 input, screenshots, and compositor window targeting.
-- 🔌 [HermesClaw](https://github.com/AaronWong1999/hermesclaw) — Community WeChat bridge: Run Harness Agent and OpenClaw on the same WeChat account.
+- 🐛 [Issues](https://github.com/Mohammad-amin-sabouhi/hermes-agent/issues)
+- 📚 [Source](https://github.com/Mohammad-amin-sabouhi/hermes-agent)
 
 ---
 
@@ -283,6 +289,4 @@ for activation, daily use, dependency changes, and leaving the environment.
 
 MIT — see [LICENSE](LICENSE).
 
-**Forks & third-party credentials:** Open-source forks and redistributions of Harness Agent need their own Google Cloud OAuth client and must not reuse Nous Research's Client ID. A fork's own client will not get Connect with Gemini access unless Google approves it.
-
-Built by [Nous Research](https://nousresearch.com).
+Harness Agent is a customized fork of Hermes Agent (MIT). Upstream attribution and license terms are kept in this repository.

@@ -66,7 +66,7 @@ Hermes 会记住你的偏好，检索过去的对话，并将复杂任务的处�
 ### Hermes CLI
 
 ```bash
-curl -fsSL https://hermesagent.com/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/Mohammad-amin-sabouhi/hermes-agent/main/scripts/install.sh | bash
 ```
 
 支持 Linux、macOS 和 WSL2。安装程序会自动处理平台特定的配置。
@@ -75,7 +75,7 @@ curl -fsSL https://hermesagent.com/install.sh | bash
 >
 > **Windows：** 在 PowerShell 中运行：
 > ```powershell
-> iex (irm https://hermesagent.com/install.ps1)
+> iex (irm https://raw.githubusercontent.com/Mohammad-amin-sabouhi/hermes-agent/main/scripts/install.ps1)
 > ```
 > 安装完成后，可能需要重启终端，然后运行 `hermes` 开始对话。
 

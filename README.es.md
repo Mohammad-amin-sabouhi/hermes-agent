@@ -68,7 +68,7 @@ Usa cualquier modelo que quieras — [Nous Portal](https://portal.nousresearch.c
 #### Linux, macOS, WSL2
 
 ```bash
-curl -fsSL https://hermesagent.com/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/Mohammad-amin-sabouhi/hermes-agent/main/scripts/install.sh | bash
 ```
 
 #### Windows (nativo, PowerShell)
@@ -78,7 +78,7 @@ curl -fsSL https://hermesagent.com/install.sh | bash
 Ejecuta esto en PowerShell:
 
 ```powershell
-iex (irm https://hermesagent.com/install.ps1)
+iex (irm https://raw.githubusercontent.com/Mohammad-amin-sabouhi/hermes-agent/main/scripts/install.ps1)
 ```
 
 El instalador de código fuente usa PM para Python 3.14, Node.js, npm, pnpm,

@@ -21,7 +21,7 @@ Hermes clients fetch, which a web redirect cannot repair.
 
 Live URL (after ``deploy-site.yml`` runs on merge to main):
 ``https://hermes-assets.nousresearch.com/api/model-catalog.json``, a mirror of
-``https://github.com/Mohammad-amin-sabouhi/hermes-agent#readme/api/model-catalog.json``
+``https://raw.githubusercontent.com/Mohammad-amin-sabouhi/hermes-agent/main/apps/docs/public/api/model-catalog.json``
 """
 
 from __future__ import annotations

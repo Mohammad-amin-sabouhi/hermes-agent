@@ -72,7 +72,7 @@
 <div dir="ltr">
 
 ```bash
-curl -fsSL https://hermesagent.com/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/Mohammad-amin-sabouhi/hermes-agent/main/scripts/install.sh | bash
 ```
 
 </div>
@@ -86,7 +86,7 @@ curl -fsSL https://hermesagent.com/install.sh | bash
 <div dir="ltr">
 
 ```powershell
-iex (irm https://hermesagent.com/install.ps1)
+iex (irm https://raw.githubusercontent.com/Mohammad-amin-sabouhi/hermes-agent/main/scripts/install.ps1)
 ```
 
 </div>
